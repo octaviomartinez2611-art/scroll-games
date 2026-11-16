@@ -190,6 +190,8 @@ fam('rp_', "Tocá para soltar", {k: "Que caiga en el vaso" for k in ['base', 'fa
 
 # Cronómetros (16/11)
 H.update({"cl_fast": ["Tocá la pantalla", "Frená justo en el tiempo", "Perdés si errás por mucho"], "cl_long": ["Tocá la pantalla", "Frená justo en el tiempo", "Perdés si errás por mucho"], "cl_blind": ["Tocá la pantalla", "Frená justo en el tiempo", "Perdés si errás por mucho"], "cl_fine": ["Tocá la pantalla", "Frená justo en el tiempo", "Perdés si errás un poquito"], "cl_bar": ["Tocá la pantalla", "Frená la barra en la raya", "Perdés si errás por mucho"], "cl_bar2": ["Tocá la pantalla", "Frená la barra en la raya", "Perdés si errás por mucho"], "cl_tun": ["Tocá la pantalla", "Frená la pelota en la raya", "Perdés si errás por mucho"], "cl_tun2": ["Tocá la pantalla", "Frená la pelota en la raya", "Perdés si errás por mucho"]})
+# Latas (16/11)
+H.update({"smash": ["Tocá donde querés tirar", "Tirá todas las latas del estante", "Perdés si se te acaban las pelotas"]})
 missing = [i for i in ids if i not in H]
 extra = [i for i in H if i not in ids]
 longest = sorted(((sum(len(x.split()) for x in v), k) for k, v in H.items() if k in ids), reverse=True)[:5]

@@ -73,6 +73,11 @@ Para cambiar algo, editar la fuente que corresponde y volver a correr `build.sh`
 ## Tandas quitadas
 Los 30 (f9/f10) y los 100 conocidos (f11…f18) existieron en los commits 1065d0a y ea26043; se sacaron a pedido del dueño. Si alguna vez los quiere de vuelta, están en el historial de git.
 
+## Juegos con física (16/11: "no importa lo que me interesa a mí sino lo que engancha")
+- Se buscó qué se descarga más (FoxData agosto 2026: Block Blast! #1, Smash Fest! #2 App Store por moda de TikTok de romper latas, Annoying Uncle Punch Game en top 15 Google Play). Plan: 1) Latas (romper con física), 2) pegarle a un muñeco gracioso, 3) bloques tipo Block Blast solo si el dueño dice que sí (tiene algo de pensar).
+- Latas (`smash`, `src/fsmash.js`, build5 ok29): física real con matter.js 0.19.0 (MIT, `src/matter.min.js`, va dentro del script principal antes del IIFE, como `var Matter`). Tocás donde tirar; la pelota va derecho al punto sin gravedad hasta el primer choque y pasa por delante del estante (`collisionFilter`). Lata que cae del estante = punto; todas = +3, festejo y pirámide más grande (filas = min(5, 2+nivel)); pelotas = filas+1; sin pelotas con latas en pie = pierde vida. `noRamp`. Efectos de ok28 (`JUICE.smash`). Prueba `sweep/latas.js` (bot que apunta a la lata más baja: pasa el nivel 1 con 3 tiros).
+- La página Netlify pasó de ~382 KB a ~482 KB minificada por matter.js.
+
 ## Funcionamiento
 - Arranca al toque (16/11, build5 ok23): mientras jugás se arma y se dibuja el juego siguiente (y el anterior), así al deslizar ya está listo. Prueba `sweep/pre.js` en el scratchpad.
 - Cada partida se pone más intensa (16/11, ok23): `Game.prototype.ramp()` acelera todo el juego con el tiempo jugado (`_pt`) y los puntos, hasta ×1,45 (`step(dt * ramp())`). Prueba `sweep/ramp.js`.

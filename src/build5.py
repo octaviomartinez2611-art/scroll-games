@@ -725,5 +725,15 @@ R28('  function paintAv() {', '''  var JUICE = { moles: 1, sm_base: 1, kn_log: 1
   };
   function paintAv() {''')
 print('ok28')
+# ===== ok29 (16/11): Latas (fsmash.js) con física de verdad (matter.js 0.19.0, MIT, src/matter.min.js) =====
+def R29(a, b):
+    global s
+    assert s.count(a) == 1, ('ok29', a[:70])
+    s = s.replace(a, b, 1)
+_mat = open('matter.min.js', encoding='utf-8').read().replace('</script', '<\\/script')
+R29('<script>\n(function () {\n  "use strict";', '<script>\n/* matter.js 0.19.0 (MIT) — física para Latas */\nvar Matter = (function () { var module = { exports: {} }, exports = module.exports; ' + _mat + '\n; return module.exports; })();\n(function () {\n  "use strict";')
+R29('].forEach(mkClock);', '].forEach(mkClock);\n' + open('fsmash.js', encoding='utf-8').read())
+R29('var JUICE = { moles: 1, sm_base: 1, kn_log: 1 };', 'var JUICE = { moles: 1, sm_base: 1, kn_log: 1, smash: 1 };')
+print('ok29')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
