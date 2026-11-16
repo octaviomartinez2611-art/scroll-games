@@ -679,5 +679,51 @@ R27('  function paintAv() {', '''  function weekKey() { var d = new Date(); d.se
   var hud0 = Game.prototype.hud; Game.prototype.hud = function () { hud0.apply(this, arguments); try { lvPaint(this); } catch (e) {} };
   function paintAv() {''')
 print('ok27')
+# ===== ok28 (16/11 19:38): PRUEBA de "sensación de juego" en 3 juegos (Topos, Rompe pisos, Rueda de flechas) =====
+# Dijo "es aburrido, no engancha" y "parece IA porque lo hacés mal". Efectos en el estilo plano de Toki:
+# pedazos sólidos del color del objeto que saltan y caen (sin brillo ni degradado), el juego se frena un instante
+# en cada golpe, temblor corto (fuerte al perder vida), golpe grave en cada punto y el puntaje salta más.
+def R28(a, b):
+    global s
+    assert s.count(a) == 1, ('ok28', a[:70])
+    s = s.replace(a, b, 1)
+R28('    rec: function () { vib(', '    thump: function (big) { sfx(big ? 95 : 140, big ? 0.14 : 0.08, "sine", big ? 0.32 : 0.24, 0.4); },\n    rec: function () { vib(')
+R28('  function paintAv() {', '''  var JUICE = { moles: 1, sm_base: 1, kn_log: 1 };
+  Game.prototype.fxPt = function () {
+    if (this.bx != null && this.by != null) return [this.bx, this.by - (this.cam || 0)];
+    if (this.px != null && this.py != null) return [this.px, this.py];
+    if (this.wx != null && this.wy != null) return [this.wx, this.wy];
+    return [this.cx, this.cy];
+  };
+  Game.prototype.burst = function (x, y, col, n) {
+    if (!this.juice || x == null || y == null) return; if (typeof col === "string" && col.indexOf("rgba") === 0) return;
+    if (!col || col === "#fff") col = this.cfg.accent || "#ffd23f";
+    var J = this._jp || (this._jp = []); n = Math.min(26, Math.round((n || 6) * 1.5));
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = 160 + Math.random() * 320; J.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, r: Math.random() * 6.283, vr: (Math.random() - 0.5) * 18, s: 6 + Math.random() * 8, t: 0, l: 0.5 + Math.random() * 0.35, c: i % 4 === 0 ? "#fff" : col, k: i % 3 }); }
+    if (J.length > 140) J.splice(0, J.length - 140);
+  };
+  function jkick(g, hs, sk, amp) { g._hs = Math.max(g._hs || 0, hs); if (sk > (g._sk || 0)) { g._sk = sk; g._sk0 = sk; g._sa = amp; } }
+  function jbig(g) { var se = g.el && g.el.score; if (!se) return; se.style.transform = "scale(1.5) rotate(-5deg)"; clearTimeout(g._bt); g._bt = setTimeout(function () { se.style.transform = ""; }, 140); }
+  var jgood0 = Game.prototype.good; Game.prototype.good = function (n, x, y, perfect) { jgood0.apply(this, arguments); if (this.juice) { jkick(this, perfect ? 0.09 : 0.055, 0.14, perfect ? 8 : 5); S.thump(perfect); jbig(this); } };
+  var jadd0 = Game.prototype.add; Game.prototype.add = function (n) { jadd0.apply(this, arguments); if (this.juice) { var p = this.fxPt(); this.burst(p[0], p[1], this.cfg.accent, 4 + Math.min(8, (n || 1) * 3)); jkick(this, 0.04, 0.1, 4); S.thump((n || 1) >= 3); jbig(this); } };
+  var jhurt0 = Game.prototype.hurt; Game.prototype.hurt = function () { var l0 = this.lives, r = jhurt0.apply(this, arguments); if (this.juice && this.lives < l0) { var p = this.fxPt(); this.burst(p[0], p[1], "#ff4d6d", 16); jkick(this, 0.13, 0.4, 13); } return r; };
+  var jbegin0 = Game.prototype.begin; Game.prototype.begin = function () { this.juice = !!JUICE[this.cfg.id]; this._jp = []; this._hs = 0; this._sk = 0; return jbegin0.apply(this, arguments); };
+  var jtick0 = Game.prototype.tick; Game.prototype.tick = function (dt) {
+    if (this.juice) {
+      var J = this._jp || [], i; for (i = J.length - 1; i >= 0; i--) { var q = J[i]; q.t += dt; if (q.t >= q.l) { J.splice(i, 1); continue; } q.vy += 1300 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; q.vx *= 0.985; }
+      if (this._sk > 0) { this._sk -= dt; var k = Math.max(0, this._sk / this._sk0), a = this._sa * k * k; this.cv.style.transform = this._sk > 0 ? "translate(" + ((Math.random() * 2 - 1) * a).toFixed(1) + "px," + ((Math.random() * 2 - 1) * a).toFixed(1) + "px)" : ""; }
+      if (this._hs > 0 && this.state === "play") { this._hs -= dt; return; }
+    }
+    return jtick0.call(this, dt);
+  };
+  var jrender0 = Game.prototype.render; Game.prototype.render = function (now) {
+    jrender0.call(this, now); var J = this._jp; if (!this.juice || !J || !J.length) return;
+    var c = this.ctx, d = this.cv.width / this.W; c.setTransform(d, 0, 0, d, 0, 0);
+    for (var i = 0; i < J.length; i++) { var q = J[i], z = q.s * (1 - q.t / q.l); if (z < 0.6) continue; c.save(); c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.c; c.beginPath();
+      if (q.k === 0) c.rect(-z / 2, -z / 2, z, z); else if (q.k === 1) { c.moveTo(0, -z * 0.7); c.lineTo(z * 0.65, z * 0.5); c.lineTo(-z * 0.65, z * 0.5); c.closePath(); } else c.rect(-z * 0.7, -z / 4, z * 1.4, z / 2);
+      c.fill(); c.restore(); }
+  };
+  function paintAv() {''')
+print('ok28')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
