@@ -78,6 +78,10 @@ Los 30 (f9/f10) y los 100 conocidos (f11…f18) existieron en los commits 1065d0
 - Latas (`smash`, `src/fsmash.js`, build5 ok29): física real con matter.js 0.19.0 (MIT, `src/matter.min.js`, va dentro del script principal antes del IIFE, como `var Matter`). Tocás donde tirar; la pelota va derecho al punto sin gravedad hasta el primer choque y pasa por delante del estante (`collisionFilter`). Lata que cae del estante = punto; todas = +3, festejo y pirámide más grande (filas = min(5, 2+nivel)); pelotas = filas+1; sin pelotas con latas en pie = pierde vida. `noRamp`. Efectos de ok28 (`JUICE.smash`). Prueba `sweep/latas.js` (bot que apunta a la lata más baja: pasa el nivel 1 con 3 tiros).
 - La página Netlify pasó de ~382 KB a ~482 KB minificada por matter.js.
 
+## 100 juegos nuevos (18/11 00:43: "hacé 100 juegos nuevos distintos y simples y hermosos")
+- Archivos `src/fnew*.js` (build5 ok32 los mete después de Latas). Cada juego es su propio tipo (id sin "_"), se entiende en 3 s, sin pensar, y tiene `jz: true` (efectos de golpe de ok28). Ayuda en help_short.py/help.js. Se hacen por tandas de 20 y se prueban con `sweep/newshots.js` (capturas) y `sweep/sweep2.js` (bots).
+- Tanda 1 (fnew1.js, fnew2.js): pochoclo, mosquito, cohetes, martillo, soga, paraguas, grua, vaso, cortasoga, pinata, vidrios, sapo, bateo, penal, lenador, muneco, plantas, hormigas, pirata, bolos (física matter.js, vista desde arriba).
+
 ## Funcionamiento
 - DESLIZAR = EL NATIVO DEL TELÉFONO (scroll-snap). 18/11 00:29 se quejó de scrolls sin querer; probé manejar el deslizamiento con JS (`touch-action: none` + seguir el dedo): con umbral 70 px dijo "imposible, muy duro", con 26 px "el peor scroll del planeta, tiembla y es duro". VOLVÍ al nativo. NO volver a reemplazar el scroll nativo. Lo que quedó de build5 ok31: los toques responden al APOYAR el dedo (antes al levantarlo) y si el teléfono empieza a deslizar se suelta lo que estaba apretado. Pruebas `sweep/swipe2.js`, `ntest/swnet.js`.
 - Sin cartel de entrar al abrir (18/11): se juega al toque; la cuenta se pide desde Amigos ("Entrar") o Perfil. `checkMe` ya no llama a `showLogin`. `ntest/off.js` abre el cartel desde Amigos.

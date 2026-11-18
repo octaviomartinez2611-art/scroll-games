@@ -785,5 +785,15 @@ s = s[:_i] + """  feed.addEventListener("pointerdown", function (e) {
   });
 """ + s[_j:]
 print('ok31')
+# ===== ok32 (18/11): 100 juegos nuevos, cada uno su propio tipo (fnew*.js). Todos con los efectos de golpe (jz). =====
+import glob as _g
+def R32(a, b):
+    global s
+    assert s.count(a) == 1, ('ok32', a[:70])
+    s = s.replace(a, b, 1)
+_new = ''.join(open(f, encoding='utf-8').read() for f in sorted(_g.glob('fnew*.js')))
+R32('  if (typeof JUICE !== "undefined") JUICE.smash = 1;\n', '  if (typeof JUICE !== "undefined") JUICE.smash = 1;\n' + _new)
+R32('this.juice = !!JUICE[this.cfg.id];', 'this.juice = !!JUICE[this.cfg.id] || !!this.jz;')
+print('ok32')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
