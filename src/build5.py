@@ -735,5 +735,10 @@ R29('<script>\n(function () {\n  "use strict";', '<script>\n/* matter.js 0.19.0 
 R29('].forEach(mkClock);', '].forEach(mkClock);\n' + open('fsmash.js', encoding='utf-8').read())
 R29('var JUICE = { moles: 1, sm_base: 1, kn_log: 1 };', 'var JUICE = { moles: 1, sm_base: 1, kn_log: 1, smash: 1 };')
 print('ok29')
+# ===== ok30 (18/11 00:11): "que haya únicamente 2 juegos iguales no más" = 2 por tipo como máximo =====
+# Tipo = lo que está antes del "_" del id (c_, d_, kn_, cl_…); los que no tienen "_" son únicos. Se quedan los 2 primeros de cada tipo.
+_i = s.index('CATALOG = CATALOG.concat(EXTRA).filter('); _j = s.index('\n', _i)
+s = s[:_j] + '\n  (function () { var n = {}; CATALOG = CATALOG.filter(function (g) { var u = g.id.indexOf("_"), f = u > 0 ? g.id.slice(0, u) : "1:" + g.id; n[f] = (n[f] || 0) + 1; return n[f] <= 2; }); })(); /* 2 por tipo como máximo */' + s[_j:]
+print('ok30')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
