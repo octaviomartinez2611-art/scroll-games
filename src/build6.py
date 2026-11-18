@@ -309,7 +309,7 @@ rep('''    if (tickN % 90 === 0) loadBests();''','''    if (tickN % 90 === 0) lo
     if (OUT.length && tickN % 15 === 0) flushOut();''')
 # al volver internet: reconectar, subir lo jugado y mandar lo pendiente
 rep('''  api("me").then(signedIn).catch(function () { if (!TOK) showLogin(); });''','''  var meOK = false;
-  function checkMe() { api("me").then(function (d) { meOK = true; signedIn(d); }).catch(function (x) { if (!TOK) { if (!x.net) showLogin(); } }); }
+  function checkMe() { api("me").then(function (d) { meOK = true; signedIn(d); }).catch(function () { /* 18/11: sin cartel de entrar al abrir; se entra desde Amigos o Perfil */ }); }
   checkMe();
   window.addEventListener("online", function () { NET = true; if (TOK && !meOK) checkMe(); else { pushState(false); flushOut(); loadFriends(); } loadTrends(); });
   if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });''')

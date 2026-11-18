@@ -741,5 +741,82 @@ _i = s.index('CATALOG = CATALOG.concat(EXTRA).filter('); _j = s.index('\n', _i)
 # 18/11 00:18: "todo juego difícil de entender en máximo 3 segundos, afuera". Tipos enteros que no se entienden al toque (FUERA3) y juegos sueltos (en MENOS).
 s = s[:_j] + '\n  (function () { var n = {}, FUERA3 = ["tr", "b", "fh", "dk", "l", "rp", "hk", "br", "z", "sm"]; CATALOG = CATALOG.filter(function (g) { var u = g.id.indexOf("_"), f = u > 0 ? g.id.slice(0, u) : "1:" + g.id; if (FUERA3.indexOf(f) >= 0) return false; n[f] = (n[f] || 0) + 1; return n[f] <= 2; }); })(); /* 2 por tipo como máximo y solo lo que se entiende en 3 segundos */' + s[_j:]
 print('ok30')
+# ===== ok31 (18/11 00:29): "sin querer scrolleás y molesta, todo es tosco" =====
+# El feed ya no lo desliza el navegador: lo manejamos nosotros. Mientras jugás, tocar/mantener/arrastrar es del juego;
+# para pasar de juego hace falta un deslizamiento vertical claro (70 px jugando, 14 px si no). La pantalla sigue el dedo
+# y encaja suave. Los toques responden al apoyar el dedo (antes al levantarlo). Rueda del mouse y flechas siguen andando.
+def R31(a, b):
+    global s
+    assert s.count(a) == 1, ('ok31', a[:70])
+    s = s.replace(a, b, 1)
+R31('</style>', '''/* ok31: el deslizamiento del feed lo maneja la app */
+.feed { overflow-y: hidden !important; scroll-snap-type: none !important; touch-action: none !important; }
+.feed .slide { touch-action: none; }
+</style>''')
+_i = s.index('  feed.addEventListener("pointerdown", function (e) {\n    var sec = e.target.closest(".slide"); down =')
+_j = s.index('  window.addEventListener("keydown", function (e) {', _i)
+s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 70 : 14; }
+  function snapTo(i) { var h = feed.clientHeight; i = Math.max(0, Math.min(slides.length - 1, i)); feed.scrollTo({ top: i * h, behavior: "smooth" }); }
+  feed.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("button, a, input, textarea")) return;
+    var sec = e.target.closest(".slide"), now = performance.now();
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, ly: e.clientY, lt: now, vy: 0, sec: sec, top0: feed.scrollTop, nav: false, sw: false, tapped: false };
+    try { feed.setPointerCapture(e.pointerId); } catch (er) {}
+    if (view !== "play" || paused) return;
+    var g = gameOf(sec); if (!g) return; g.inp = true;
+    var p = local(sec, e);
+    if (g.state === "ready") { g.tap(p.x, p.y); down.tapped = true; }
+    if (g.state === "play") {
+      if (g.ctl === "drag" || g.ctl === "hold") g.pdown(p.x, p.y);
+      else if (g.ctl !== "swipe" && !down.tapped) { g.tap(p.x, p.y); down.tapped = true; }
+    }
+  });
+  feed.addEventListener("pointermove", function (e) {
+    var d = down; if (!d || d.id !== e.pointerId) return;
+    var now = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y, g = gameOf(d.sec);
+    if (now > d.lt) { d.vy = 0.7 * d.vy + 0.3 * (e.clientY - d.ly) / (now - d.lt); d.ly = e.clientY; d.lt = now; }
+    if (!d.nav) {
+      var need = navNeed(g);
+      if (view === "play" && !paused && Math.abs(dy) > need && Math.abs(dy) > 1.7 * Math.abs(dx)) { d.nav = true; d.off = dy > 0 ? need : -need; if (g && g.holding) g.pup(0, 0, true); }
+      else {
+        if (g && g.holding) { var p = local(d.sec, e); g.pmove(p.x, p.y); }
+        if (g && g.ctl === "swipe" && g.state === "play" && !d.sw && Math.abs(dx) > 36 && Math.abs(dy) < 60) { d.sw = true; g.act(dx < 0 ? 1 : g.W - 1, local(d.sec, e).y); }
+        return;
+      }
+    }
+    var h = feed.clientHeight, top = d.top0 - (dy - d.off), i0 = Math.round(d.top0 / h);
+    feed.scrollTop = Math.max((i0 - 1) * h, Math.min((i0 + 1) * h, Math.max(0, Math.min((slides.length - 1) * h, top))));
+  });
+  function navEnd(d) {
+    var h = feed.clientHeight, i0 = Math.round(d.top0 / h), moved = d.top0 - feed.scrollTop, t = i0;
+    if (moved < -h * 0.18 || (d.vy < -0.45 && moved < -30)) t = i0 + 1; else if (moved > h * 0.18 || (d.vy > 0.45 && moved > 30)) t = i0 - 1;
+    snapTo(t);
+  }
+  window.addEventListener("pointercancel", function (e) {
+    var d = down; down = null; if (!d) return;
+    if (d.sec) { var g = gameOf(d.sec); if (g && g.holding) g.pup(0, 0, true); }
+    if (d.nav) navEnd(d);
+  });
+  window.addEventListener("pointerup", function (e) {
+    var d = down; down = null;
+    if (!d || d.id !== e.pointerId) return;
+    if (AC && AC.state === "suspended") { try { AC.resume(); } catch (er) {} }
+    if (d.nav) { navEnd(d); return; }
+    if (view !== "play" || paused || !d.sec) return;
+    var g = gameOf(d.sec); if (!g) return;
+    var p = local(d.sec, e), dx = e.clientX - d.x, dy = e.clientY - d.y, moved = Math.hypot(dx, dy);
+    if (g.state === "over") { if (moved <= 12 && !d.tapped) g.tap(p.x, p.y); return; }
+    if (g.ctl === "drag" || g.ctl === "hold") { if (g.holding) g.pup(p.x, p.y, false); return; }
+    if (g.ctl === "swipe" && !d.sw && Math.abs(dx) > 30 && Math.abs(dy) < 70) { g.act(dx < 0 ? 1 : g.W - 1, p.y); return; }
+  });
+  var wheelT = 0, wheelAcc = 0;
+  feed.addEventListener("wheel", function (e) {
+    e.preventDefault(); if (view !== "play") return; var now = performance.now();
+    wheelAcc += e.deltaY; if (now - wheelT < 450 || Math.abs(wheelAcc) < 40) return;
+    snapTo(activeIdx() + (wheelAcc > 0 ? 1 : -1)); wheelAcc = 0; wheelT = now;
+  }, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (view === "play" && e.target.closest && e.target.closest(".feed")) e.preventDefault(); }, { passive: false });
+''' + s[_j:]
+print('ok31')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
