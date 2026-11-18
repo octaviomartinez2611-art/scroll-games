@@ -741,32 +741,18 @@ _i = s.index('CATALOG = CATALOG.concat(EXTRA).filter('); _j = s.index('\n', _i)
 # 18/11 00:18: "todo juego difícil de entender en máximo 3 segundos, afuera". Tipos enteros que no se entienden al toque (FUERA3) y juegos sueltos (en MENOS).
 s = s[:_j] + '\n  (function () { var n = {}, FUERA3 = ["tr", "b", "fh", "dk", "l", "rp", "hk", "br", "z", "sm"]; CATALOG = CATALOG.filter(function (g) { var u = g.id.indexOf("_"), f = u > 0 ? g.id.slice(0, u) : "1:" + g.id; if (FUERA3.indexOf(f) >= 0) return false; n[f] = (n[f] || 0) + 1; return n[f] <= 2; }); })(); /* 2 por tipo como máximo y solo lo que se entiende en 3 segundos */' + s[_j:]
 print('ok30')
-# ===== ok31 (18/11 00:29): "sin querer scrolleás y molesta, todo es tosco" =====
-# El feed ya no lo desliza el navegador: lo manejamos nosotros. Mientras jugás, tocar/mantener/arrastrar es del juego;
-# para pasar de juego: deslizamiento vertical (26 px jugando, 10 px si no; 18/11 00:37 dijo que con 70 era "imposible, muy duro"). La pantalla sigue el dedo
-# y encaja suave. Los toques responden al apoyar el dedo (antes al levantarlo). Rueda del mouse y flechas siguen andando.
+# ===== ok31 (18/11): deslizar = el del teléfono (suave, nativo). Probé manejarlo yo y dijo "el peor scroll del planeta, tiembla y es duro".
+# Lo que queda: los toques responden al APOYAR el dedo (antes al levantarlo) y si el teléfono empieza a deslizar, se suelta lo que tenías apretado.
 def R31(a, b):
     global s
     assert s.count(a) == 1, ('ok31', a[:70])
     s = s.replace(a, b, 1)
-R31('</style>', '''/* ok31: el deslizamiento del feed lo maneja la app */
-.feed { overflow-y: hidden !important; scroll-snap-type: none !important; touch-action: none !important; }
-.feed .slide { touch-action: none; }
-</style>''')
 _i = s.index('  feed.addEventListener("pointerdown", function (e) {\n    var sec = e.target.closest(".slide"); down =')
 _j = s.index('  window.addEventListener("keydown", function (e) {', _i)
-s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 26 : 10; }
-  var snapA = 0;
-  function snapTo(i) {
-    var h = feed.clientHeight; i = Math.max(0, Math.min(slides.length - 1, i));
-    var from = feed.scrollTop, to = i * h, t0 = performance.now(), dur = Math.min(260, 120 + Math.abs(to - from) * 0.25), id = ++snapA;
-    (function st(now) { if (id !== snapA) return; var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); feed.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(st); })(t0);
-  }
-  feed.addEventListener("pointerdown", function (e) {
+s = s[:_i] + """  feed.addEventListener("pointerdown", function (e) {
     if (e.target.closest("button, a, input, textarea")) return;
-    var sec = e.target.closest(".slide"), now = performance.now();
-    down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, ly: e.clientY, lt: now, vy: 0, sec: sec, top0: feed.scrollTop, nav: false, sw: false, tapped: false };
-    try { feed.setPointerCapture(e.pointerId); } catch (er) {}
+    var sec = e.target.closest(".slide");
+    down = { id: e.pointerId, x: e.clientX, y: e.clientY, sec: sec, sw: false, tapped: false };
     if (view !== "play" || paused) return;
     var g = gameOf(sec); if (!g) return; g.inp = true;
     var p = local(sec, e);
@@ -777,36 +763,19 @@ s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 26 : 10
     }
   });
   feed.addEventListener("pointermove", function (e) {
-    var d = down; if (!d || d.id !== e.pointerId) return;
-    var now = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y, g = gameOf(d.sec);
-    if (now > d.lt) { d.vy = 0.7 * d.vy + 0.3 * (e.clientY - d.ly) / (now - d.lt); d.ly = e.clientY; d.lt = now; }
-    if (!d.nav) {
-      var need = navNeed(g);
-      if (view === "play" && !paused && Math.abs(dy) > need && Math.abs(dy) > 1.3 * Math.abs(dx)) { d.nav = true; d.off = 0; snapA++; if (g && g.holding) g.pup(0, 0, true); }
-      else {
-        if (g && g.holding) { var p = local(d.sec, e); g.pmove(p.x, p.y); }
-        if (g && g.ctl === "swipe" && g.state === "play" && !d.sw && Math.abs(dx) > 36 && Math.abs(dy) < 60) { d.sw = true; g.act(dx < 0 ? 1 : g.W - 1, local(d.sec, e).y); }
-        return;
-      }
-    }
-    var h = feed.clientHeight, top = d.top0 - (dy - d.off), i0 = Math.round(d.top0 / h);
-    feed.scrollTop = Math.max((i0 - 1) * h, Math.min((i0 + 1) * h, Math.max(0, Math.min((slides.length - 1) * h, top))));
+    var d = down; if (!d || d.id !== e.pointerId || !d.sec) return;
+    var g = gameOf(d.sec); if (!g) return;
+    if (g.holding) { var p = local(d.sec, e); g.pmove(p.x, p.y); }
+    var dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (g.ctl === "swipe" && g.state === "play" && !d.sw && Math.abs(dx) > 36 && Math.abs(dy) < 60) { d.sw = true; g.act(dx < 0 ? 1 : g.W - 1, local(d.sec, e).y); }
   });
-  function navEnd(d) {
-    var h = feed.clientHeight, i0 = Math.round(d.top0 / h), moved = d.top0 - feed.scrollTop, t = i0;
-    if (moved < -h * 0.12 || (d.vy < -0.3 && moved < -24)) t = i0 + 1; else if (moved > h * 0.12 || (d.vy > 0.3 && moved > 24)) t = i0 - 1;
-    snapTo(t);
-  }
-  window.addEventListener("pointercancel", function (e) {
-    var d = down; down = null; if (!d) return;
-    if (d.sec) { var g = gameOf(d.sec); if (g && g.holding) g.pup(0, 0, true); }
-    if (d.nav) navEnd(d);
+  window.addEventListener("pointercancel", function () {
+    var d = down; down = null; if (d && d.sec) { var g = gameOf(d.sec); if (g && g.holding) g.pup(0, 0, true); }
   });
   window.addEventListener("pointerup", function (e) {
     var d = down; down = null;
     if (!d || d.id !== e.pointerId) return;
     if (AC && AC.state === "suspended") { try { AC.resume(); } catch (er) {} }
-    if (d.nav) { navEnd(d); return; }
     if (view !== "play" || paused || !d.sec) return;
     var g = gameOf(d.sec); if (!g) return;
     var p = local(d.sec, e), dx = e.clientX - d.x, dy = e.clientY - d.y, moved = Math.hypot(dx, dy);
@@ -814,14 +783,7 @@ s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 26 : 10
     if (g.ctl === "drag" || g.ctl === "hold") { if (g.holding) g.pup(p.x, p.y, false); return; }
     if (g.ctl === "swipe" && !d.sw && Math.abs(dx) > 30 && Math.abs(dy) < 70) { g.act(dx < 0 ? 1 : g.W - 1, p.y); return; }
   });
-  var wheelT = 0, wheelAcc = 0;
-  feed.addEventListener("wheel", function (e) {
-    e.preventDefault(); if (view !== "play") return; var now = performance.now();
-    wheelAcc += e.deltaY; if (now - wheelT < 450 || Math.abs(wheelAcc) < 40) return;
-    snapTo(activeIdx() + (wheelAcc > 0 ? 1 : -1)); wheelAcc = 0; wheelT = now;
-  }, { passive: false });
-  document.addEventListener("touchmove", function (e) { if (view === "play" && e.target.closest && e.target.closest(".feed")) e.preventDefault(); }, { passive: false });
-''' + s[_j:]
+""" + s[_j:]
 print('ok31')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
