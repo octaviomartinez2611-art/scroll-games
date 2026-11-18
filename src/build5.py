@@ -743,7 +743,7 @@ s = s[:_j] + '\n  (function () { var n = {}, FUERA3 = ["tr", "b", "fh", "dk", "l
 print('ok30')
 # ===== ok31 (18/11 00:29): "sin querer scrolleás y molesta, todo es tosco" =====
 # El feed ya no lo desliza el navegador: lo manejamos nosotros. Mientras jugás, tocar/mantener/arrastrar es del juego;
-# para pasar de juego hace falta un deslizamiento vertical claro (70 px jugando, 14 px si no). La pantalla sigue el dedo
+# para pasar de juego: deslizamiento vertical (26 px jugando, 10 px si no; 18/11 00:37 dijo que con 70 era "imposible, muy duro"). La pantalla sigue el dedo
 # y encaja suave. Los toques responden al apoyar el dedo (antes al levantarlo). Rueda del mouse y flechas siguen andando.
 def R31(a, b):
     global s
@@ -755,8 +755,13 @@ R31('</style>', '''/* ok31: el deslizamiento del feed lo maneja la app */
 </style>''')
 _i = s.index('  feed.addEventListener("pointerdown", function (e) {\n    var sec = e.target.closest(".slide"); down =')
 _j = s.index('  window.addEventListener("keydown", function (e) {', _i)
-s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 70 : 14; }
-  function snapTo(i) { var h = feed.clientHeight; i = Math.max(0, Math.min(slides.length - 1, i)); feed.scrollTo({ top: i * h, behavior: "smooth" }); }
+s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 26 : 10; }
+  var snapA = 0;
+  function snapTo(i) {
+    var h = feed.clientHeight; i = Math.max(0, Math.min(slides.length - 1, i));
+    var from = feed.scrollTop, to = i * h, t0 = performance.now(), dur = Math.min(260, 120 + Math.abs(to - from) * 0.25), id = ++snapA;
+    (function st(now) { if (id !== snapA) return; var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); feed.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(st); })(t0);
+  }
   feed.addEventListener("pointerdown", function (e) {
     if (e.target.closest("button, a, input, textarea")) return;
     var sec = e.target.closest(".slide"), now = performance.now();
@@ -777,7 +782,7 @@ s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 70 : 14
     if (now > d.lt) { d.vy = 0.7 * d.vy + 0.3 * (e.clientY - d.ly) / (now - d.lt); d.ly = e.clientY; d.lt = now; }
     if (!d.nav) {
       var need = navNeed(g);
-      if (view === "play" && !paused && Math.abs(dy) > need && Math.abs(dy) > 1.7 * Math.abs(dx)) { d.nav = true; d.off = dy > 0 ? need : -need; if (g && g.holding) g.pup(0, 0, true); }
+      if (view === "play" && !paused && Math.abs(dy) > need && Math.abs(dy) > 1.3 * Math.abs(dx)) { d.nav = true; d.off = 0; snapA++; if (g && g.holding) g.pup(0, 0, true); }
       else {
         if (g && g.holding) { var p = local(d.sec, e); g.pmove(p.x, p.y); }
         if (g && g.ctl === "swipe" && g.state === "play" && !d.sw && Math.abs(dx) > 36 && Math.abs(dy) < 60) { d.sw = true; g.act(dx < 0 ? 1 : g.W - 1, local(d.sec, e).y); }
@@ -789,7 +794,7 @@ s = s[:_i] + '''  function navNeed(g) { return g && g.state === "play" ? 70 : 14
   });
   function navEnd(d) {
     var h = feed.clientHeight, i0 = Math.round(d.top0 / h), moved = d.top0 - feed.scrollTop, t = i0;
-    if (moved < -h * 0.18 || (d.vy < -0.45 && moved < -30)) t = i0 + 1; else if (moved > h * 0.18 || (d.vy > 0.45 && moved > 30)) t = i0 - 1;
+    if (moved < -h * 0.12 || (d.vy < -0.3 && moved < -24)) t = i0 + 1; else if (moved > h * 0.12 || (d.vy > 0.3 && moved > 24)) t = i0 - 1;
     snapTo(t);
   }
   window.addEventListener("pointercancel", function (e) {
