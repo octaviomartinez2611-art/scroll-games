@@ -118,11 +118,11 @@
   function mkBal(o) {
     var C = G("Bal_" + o.id, {
       ctl: "drag",
-      init: function () { this.L = o.len; this.tilt = 0; this.tt = 0; this.balls = []; for (var i = 0; i < (o.n || 1); i++) this.balls.push({ s: (i - ((o.n || 1) - 1) / 2) * 40, v: 0 }); this.sec = 0; this.wt = 1.2; this.wa = 0; },
+      init: function () { this.L = o.len; this.tilt = 0; this.tt = 0; this.balls = []; for (var i = 0; i < (o.n || 1); i++) this.balls.push({ s: (i - ((o.n || 1) - 1) / 2) * 40, v: 0 }); this.seg = 0; this.wt = 1.2; this.wa = 0; },
       drag: function (x) { this.tt = clamp((x - this.cx) / (this.W / 2), -1, 1) * 0.42; },
       release: function () { this.tt = 0; },
       step: function (dt) {
-        this.tilt += (this.tt - this.tilt) * Math.min(1, dt * 7); this.sec += dt; if (this.sec >= 1) { this.sec -= 1; this.add(1); }
+        this.tilt += (this.tt - this.tilt) * Math.min(1, dt * 7); this.seg += dt; if (this.seg >= 1) { this.seg -= 1; this.add(1); }
         if (o.wind) { this.wt -= dt; if (this.wt <= 0) { this.wt = rnd(1, 2.2); this.wa = rnd(-130, 130); } }
         var fall = false;
         for (var i = 0; i < this.balls.length; i++) {
