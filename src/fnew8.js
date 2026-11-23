@@ -76,7 +76,7 @@
       var o = this.lit[0]; if (o) this.ghost(this.cx - 20, this.ys[o.k] + 30, now);
     }
   });
-  regD("guitarra", "Guitarra", "Tocá la cuerda que brilla.", "#ffd23f", Guitarra, "pub");
+  regD("guitarra", "Guitarra", "Tocá la cuerda que brilla.", "#ffd23f", Guitarra, "arcade");
 
   /* 74. Diariero: tocá para tirar el diario cuando el buzón va a pasar */
   var Cartero = G("Cartero", { jz: true,
