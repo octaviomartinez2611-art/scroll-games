@@ -794,6 +794,9 @@ def R32(a, b):
 _new = ''.join(open(f, encoding='utf-8').read() for f in sorted(_g.glob('fnew*.js')))
 R32('  if (typeof JUICE !== "undefined") JUICE.smash = 1;\n', '  if (typeof JUICE !== "undefined") JUICE.smash = 1;\n' + _new)
 R32('this.juice = !!JUICE[this.cfg.id];', 'this.juice = !!JUICE[this.cfg.id] || !!this.jz;')
+# 23/11: "son muy difíciles de entender algunos": afuera los de los 100 nuevos con dos reglas, cargar/soltar, medidor o que hay que pensar.
+FUERA_NEW = ["tejo", "vaso", "rieles", "gelatina", "fantasma", "levadizo", "bocon", "rapidos", "montana", "moto", "clavado", "papa", "fogata", "inflador", "aspiradora", "espadas", "carpintero", "almohada", "paracaidas", "frenar", "equilibrista", "mozo", "hamaca", "remo", "trapecio", "faro", "sacos", "ovni", "papilla", "jirafa"]
+R32('"s_frd2"];', '"s_frd2", ' + ', '.join('"%s"' % x for x in FUERA_NEW) + '];')
 print('ok32')
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
