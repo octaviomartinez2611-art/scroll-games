@@ -51,9 +51,9 @@
     act: function () { this.ln = 1 - this.ln; syn("whoosh", 0.2, 1.5); smp("click", 0.15, 1.6); },
     step: function (dt) {
       var k = 1 + Math.min(1.2, this.t * 0.013), i; this.a += 1.6 * k * dt; this.lr += (this.R[this.ln] - this.lr) * Math.min(1, dt * 10);
-      this.sp -= dt; if (this.sp <= 0 && this.os.length < 2 + Math.floor(this.t / 10)) { this.sp = rnd(0.9, 1.8); this.os.push({ a: this.a + PI + rnd(-0.5, 0.5), l: Math.floor(Math.random() * 2), lr: 0, sw: rnd(1, 3) }); }
+      this.sp -= dt; if (this.sp <= 0 && this.os.length < Math.min(4, 2 + Math.floor(this.t / 15))) { this.sp = rnd(0.9, 1.8); var l0 = Math.floor(Math.random() * 2); this.os.push({ a: this.a + PI + rnd(-0.5, 0.5), l: l0, lr: this.R[l0], sw: rnd(1, 3) }); }
       var px = this.ox + Math.cos(this.a) * this.lr, py = this.oy + Math.sin(this.a) * this.lr;
-      for (i = this.os.length - 1; i >= 0; i--) { var o = this.os[i]; o.a -= 1.2 * k * dt; o.sw -= dt; if (o.sw <= 0) { o.sw = rnd(1.5, 3.5); if (Math.random() < 0.4) o.l = 1 - o.l; } o.lr += ((o.lr ? this.R[o.l] : (o.lr = this.R[o.l])) - o.lr) * Math.min(1, dt * 6);
+      for (i = this.os.length - 1; i >= 0; i--) { var o = this.os[i]; o.a -= 1.2 * k * dt; o.sw -= dt; var dA = ((o.a - this.a) % TAU + TAU) % TAU; if (o.sw <= 0 && dA > 2) { o.sw = rnd(1.5, 3.5); if (Math.random() < 0.4) o.l = 1 - o.l; } o.lr += (this.R[o.l] - o.lr) * Math.min(1, dt * 3);
         var ex = this.ox + Math.cos(o.a) * o.lr, ey = this.oy + Math.sin(o.a) * o.lr; if (Math.hypot(ex - px, ey - py) < 34 && this.invuln <= 0) { smp("punch", 0.5, 0.6); syn("crack", 0.4); this.burst(px, py, "#ff9f1c", 10); this.os.splice(i, 1); this.hurt(); if (this.state !== "play") return; } }
       for (i = 0; i < this.st2.length; i++) { var s = this.st2[i], sx = this.ox + Math.cos(s.a) * this.R[s.l], sy = this.oy + Math.sin(s.a) * this.R[s.l]; if (Math.hypot(sx - px, sy - py) < 28) { smp("star", 0.3, 1.2); this.good(1, sx, sy - 30, false); s.a = this.a + rnd(1.5, 4.5); s.l = Math.floor(Math.random() * 2); } }
     },
