@@ -109,3 +109,19 @@ fd_hotDog|foodKit_v1.2/Side/hotDog.png|110
 # tanda E
 uf_green|alien-ufo-pack/PNG/shipGreen_manned.png|120
 uf_pink|alien-ufo-pack/PNG/shipPink_manned.png|120
+# tanda F
+rb_blueDrive1|robot-pack/PNG/Side view/robot_blueDrive1.png|90
+rb_blueDrive2|robot-pack/PNG/Side view/robot_blueDrive2.png|90
+rb_redDrive1|robot-pack/PNG/Side view/robot_redDrive1.png|90
+rb_redDrive2|robot-pack/PNG/Side view/robot_redDrive2.png|90
+rb_greenDrive1|robot-pack/PNG/Side view/robot_greenDrive1.png|90
+rb_greenDrive2|robot-pack/PNG/Side view/robot_greenDrive2.png|90
+rb_blueHurt|robot-pack/PNG/Side view/robot_blueHurt.png|90
+tn_a_idle|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_idle.png|110
+tn_a_hold|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_hold.png|110
+tn_a_cheer0|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_cheer0.png|110
+tn_a_duck|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_duck.png|110
+tn_a_walk0|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk0.png|110
+tn_a_walk1|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk1.png|110
+tn_a_walk2|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk2.png|110
+tn_a_walk3|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk3.png|110
