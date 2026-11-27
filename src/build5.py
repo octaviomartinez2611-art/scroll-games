@@ -799,5 +799,6 @@ FUERA_NEW = ["tejo", "vaso", "rieles", "gelatina", "fantasma", "levadizo", "boco
 R32('"s_frd2"];', '"s_frd2", ' + ', '.join('"%s"' % x for x in FUERA_NEW) + '];')
 print('ok32')
 exec(open('ok33.py', encoding='utf-8').read())
+exec(open('ok34.py', encoding='utf-8').read())
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
