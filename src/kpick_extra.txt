@@ -106,3 +106,6 @@ fd_sausage|foodKit_v1.2/Side/sausage.png|110
 fd_skewer|foodKit_v1.2/Side/skewer.png|110
 fd_corn|foodKit_v1.2/Side/corn.png|110
 fd_hotDog|foodKit_v1.2/Side/hotDog.png|110
+# tanda E
+uf_green|alien-ufo-pack/PNG/shipGreen_manned.png|120
+uf_pink|alien-ufo-pack/PNG/shipPink_manned.png|120
