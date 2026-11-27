@@ -22,15 +22,27 @@ for col in ['red', 'yellow', 'green', 'blue']:
     C = col.capitalize()
     IMG['pz_t' + col] = (PZ + 'Tiles %s/tile%s_02.png' % (col, C), 90)
 PR = 'platformer-pack-redux-360-assets/PNG/'; FS = 'kenney_fishpack/PNG/Default size/'; SP = 'kenney_sportspack/PNG/'
-for k in ['walk1', 'walk2', 'jump', 'hit', 'stand', 'swim1', 'swim2']: IMG['pr_alien_' + k] = (PR + 'Players/Variable sizes/Green/alienGreen_' + k + '.png', 100)
+for k in ['walk1', 'walk2', 'jump', 'hit', 'stand', 'swim1', 'swim2', 'climb1', 'climb2', 'front']: IMG['pr_alien_' + k] = (PR + 'Players/Variable sizes/Green/alienGreen_' + k + '.png', 100)
 for k in ['slimeGreen', 'slimeGreen_move', 'snail', 'snail_move', 'sawHalf', 'sawHalf_move', 'mouse', 'mouse_move', 'bee', 'bee_move', 'ladybug', 'ladybug_move', 'frog', 'frog_move', 'fly', 'fly_move']: IMG['pr_' + k] = (PR + 'Enemies/' + k + '.png', 90)
-for k in ['coinGold', 'gemRed', 'gemGreen', 'star', 'keyYellow']: IMG['pr_' + k] = (PR + 'Items/' + k + '.png', 70)
+for k in ['coinGold', 'gemRed', 'gemGreen', 'star', 'keyYellow', 'flagRed1', 'flagBlue1', 'flagGreen1', 'flagYellow1']: IMG['pr_' + k] = (PR + 'Items/' + k + '.png', 70)
 for k in ['grass', 'grassMid', 'grassCenter', 'grassHalf_mid']: IMG['pr_' + k] = (PR + 'Ground/Grass/' + k + '.png', 96)
 for k in ['bush', 'cactus', 'rock', 'fence', 'spikes', 'boxCrate', 'mushroomRed', 'plantPurple', 'water', 'waterTop_high', 'lava', 'lavaTop_high', 'bomb', 'chain', 'weight', 'brickBrown', 'brickGrey', 'sign']: IMG['pr_' + k] = (PR + 'Tiles/' + k + '.png', 90)
 for k in ['colored_grass', 'colored_land', 'colored_desert', 'colored_shroom', 'blue_land']: IMG['pr_bg_' + k] = (PR + 'Backgrounds/' + k + '.png', 512)
 for n, k in [('072', 'fishgreen'), ('076', 'fishblue'), ('078', 'fishred'), ('080', 'fishorange'), ('074', 'fishpink'), ('100', 'puffer'), ('101', 'puffer2'), ('102', 'eel'), ('103', 'eel2'), ('028', 'weed1'), ('031', 'weed2'), ('010', 'weed3'), ('064', 'coral'), ('082', 'rock'), ('085', 'rock2'), ('001', 'sand'), ('036', 'dirt'), ('122', 'bubble'), ('123', 'bubble2'), ('089', 'water'), ('090', 'bones')]: IMG['fs_' + k] = (FS + 'fishTile_' + n + '.png', 110)
 for k in ['ball_soccer1', 'ball_basket1', 'ball_tennis1', 'ball_bowling1', 'ball_volley1', 'ball_generic1']: IMG['sp_' + k] = (SP + 'Equipment/' + k + '.png', 64)
 for k in ['chicken', 'duck', 'pig', 'cow']: IMG['an_' + k] = (A + k + '.png', 96)
+SS = 'spaceshooter/PNG/'; PH = 'physicspack/PNG/'
+for k in ['enemyRed1', 'enemyGreen2', 'enemyBlack3', 'enemyBlue4', 'enemyRed5', 'enemyGreen1']: IMG['ss2_' + k] = (SS + 'Enemies/' + k + '.png', 90)
+for k in ['laserRed01', 'laserGreen11', 'laserRed08']: IMG['ss2_' + k] = (SS + 'Lasers/' + k + '.png', 60)
+for k in ['Enemies/flyMan_fly', 'Enemies/flyMan_still_fly', 'Enemies/flyMan_jump', 'Environment/spike_top', 'Environment/spike_bottom', 'Environment/spikes_top', 'Environment/spikes_bottom', 'Environment/ground_stone', 'Environment/ground_cake', 'Environment/ground_snow']: IMG['jp_' + k.split('/')[1]] = (J + k + '.png', 140)
+for n, k in [('014', 'wood_beam'), ('012', 'wood_plank'), ('017', 'wood_box'), ('019', 'wood_post')]: IMG['ph_' + k] = (PH + 'Wood elements/elementWood' + n + '.png', 160)
+for n, k in [('012', 'stone_beam'), ('013', 'stone_plank'), ('018', 'stone_box')]: IMG['ph_' + k] = (PH + 'Stone elements/elementStone' + n + '.png', 160)
+for n, k in [('013', 'glass_beam'), ('014', 'glass_plank')]: IMG['ph_' + k] = (PH + 'Glass elements/elementGlass' + n + '.png', 160)
+for k in ['alienGreen_round', 'alienPink_round', 'alienYellow_round', 'alienBlue_square']: IMG['ph_' + k] = (PH + 'Aliens/' + k + '.png', 90)
+for k in ['cookingKnife', 'lollypop', 'candyBar', 'cupcake', 'donutSprinkles', 'iceCream', 'cake']: IMG['fd_' + k] = (F + k + '.png', 120)
+IMG['rc_lights'] = (R + 'Objects/lights.png', 90)
+for k in ['car_green_1', 'car_black_1']: IMG['rc_' + k] = (R + 'Cars/' + k + '.png', 80)
+for k in ['snake', 'giraffe', 'elephant', 'parrot', 'zebra', 'gorilla', 'crocodile', 'walrus']: IMG['an_' + k] = (A + k + '.png', 96)
 SND = {'pop': 'kenney_impactsounds/Audio/impactGeneric_light_002.ogg', 'punch': 'kenney_impactsounds/Audio/impactPunch_medium_001.ogg',
        'wood': 'kenney_impactsounds/Audio/impactWood_light_002.ogg', 'glass': 'kenney_impactsounds/Audio/impactGlass_medium_001.ogg',
        'metal': 'kenney_impactsounds/Audio/impactMetal_light_001.ogg', 'soft': 'kenney_impactsounds/Audio/impactSoft_medium_001.ogg',

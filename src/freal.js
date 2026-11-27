@@ -59,7 +59,7 @@
       if (okImg(bg)) { var o = this.scr % 256; for (var y = -256 + o; y < H; y += 256) for (var x = 0; x < W; x += 256) c.drawImage(bg, x, y, 257, 257); } else { c.fillStyle = "#2b1d3a"; c.fillRect(0, 0, W, H); }
       for (i = 0; i < 4; i++) art(c, "ss_star", (i * 97 + 30) % W, ((i * 173 + this.scr * 2) % (H + 20)) - 10, 14);
       for (i = 0; i < this.ls.length; i++) art(c, "ss_laser", this.ls[i].x, this.ls[i].y, 9);
-      for (i = 0; i < this.mt.length; i++) { var m = this.mt[i]; if (m.hitT > 0) c.globalAlpha = 0.6; art(c, m.img, m.x, m.y, m.r * 2.3, null, m.en ? Math.PI : m.rot); c.globalAlpha = 1; }
+      for (i = 0; i < this.mt.length; i++) { var m = this.mt[i]; if (m.hitT > 0) c.globalAlpha = 0.6; art(c, m.img, m.x, m.y, m.r * 2.3, null, m.en ? 0 : m.rot); c.globalAlpha = 1; }
       for (i = 0; i < this.bm.length; i++) { var b = this.bm[i], k = b.t / 0.35; c.globalAlpha = 1 - k; art(c, "ss_hit", b.x, b.y, (40 + 90 * k) * b.s, null, b.t * 6); c.globalAlpha = 1; }
       var fl = 16 + Math.sin(now / 40) * 4; art(c, "ss_fire", this.px - 15, this.py + 30 + fl / 2, 8, fl); art(c, "ss_fire", this.px + 15, this.py + 30 + fl / 2, 8, fl);
       c.globalAlpha = this.fadeA(); art(c, "ss_ship", this.px, this.py, 78); c.globalAlpha = 1;
