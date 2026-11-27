@@ -11,6 +11,7 @@ Escenas válidas para regD: space moon sky sea city storm volcano snow forest ga
 - fg04 (D): surf2, alunizaje, globosagua, tirolesa2, grafitis, guerranieve, cuchillas, platoschinos, martillo2, canonazos
 - fg05 (E): escoba, abduccion, balanza, tempanos, bolita, bateria, molinos, sumo, frisbee, laser
 - fg06 (F): dragon, lengua, fuegos, rescate, limbo, sapitos, paraguasvolador, natacion, roca, catapulta2
+- fg07 (G): topadora, onda, colectivo, mira, impulso, faro2, soplador, hamaca2, demoledora2, cometa
 
 ## Ideas para las próximas (no repetir mecánica)
 surf (quedate en la cresta), alunizaje (mantené para frenar), globosagua (tirá desde el balcón), tirolesa (mantené para frenar bajo troncos), pintor (pintá la cerca), guerra de nieve (mantené para esconderte), cuchillas (mantené para caminar, soltá antes de las cuchillas), platos chinos (tocá el plato que se frena), martillo olímpico (soltá al girar), cañonazos (tocá el lado para disparar), escoba (equilibrá con el dedo), abducción (ovni: mantené el rayo sobre la vaca)

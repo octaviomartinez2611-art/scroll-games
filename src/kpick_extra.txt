@@ -125,3 +125,15 @@ tn_a_walk0|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdvent
 tn_a_walk1|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk1.png|110
 tn_a_walk2|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk2.png|110
 tn_a_walk3|kenney_tooncharacters1/Male adventurer/PNG/Poses/character_maleAdventurer_walk3.png|110
+# tanda G
+ck_tractorShovel|carkit_v1.4/Side/tractorShovel.png|150
+ck_taxi|carkit_v1.4/Side/taxi.png|150
+ck_van|carkit_v1.4/Side/van.png|150
+ck_delivery|carkit_v1.4/Side/delivery.png|150
+ck_firetruck|carkit_v1.4/Side/firetruck.png|150
+ck_police|carkit_v1.4/Side/police.png|150
+ck_ambulance|carkit_v1.4/Side/ambulance.png|150
+ck_garbageTruck|carkit_v1.4/Side/garbageTruck.png|150
+ck_sedan|carkit_v1.4/Side/sedan.png|150
+ck_truck|carkit_v1.4/Side/truck.png|150
+ck_suv|carkit_v1.4/Side/suv.png|150
