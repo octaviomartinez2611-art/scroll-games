@@ -42,6 +42,8 @@
       else if (k === "snore") { nz(v, 0.9, "bandpass", 180 * r, 260 * r, 2, 0.4); }
       else if (k === "rope") { nz(v, 0.18, "bandpass", 300 * r, 1500 * r, 2, 0.06); }
       else if (k === "step") { nz(v, 0.06, "lowpass", 900 * r, 200, 1, 0.003); }
+      else if (k === "piano") { tn(v * 0.5, 1.1, "triangle", r, r * 0.998, 0.004); tn(v * 0.22, 0.6, "sine", r * 2, r * 1.996, 0.004); tn(v * 0.08, 0.3, "square", r, r, 0.002); }
+      else if (k === "glassslide") { nz(v, 0.4, "bandpass", 2400 * r, 1800 * r, 3, 0.02); }
       else if (k === "cheer") { syn("crowd", v); tn(v * 0.25, 0.5, "triangle", 660, 990, 0.05); }
     } catch (e) {}
   }
