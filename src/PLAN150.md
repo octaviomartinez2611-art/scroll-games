@@ -1,0 +1,13 @@
+# 150 juegos nuevos (27/11: "150 juegos más, todos con mecánicas diferentes y escenarios diferentes, con realismo y sonidos acorde")
+Archivos `src/fgNN.js` (10 por archivo). Se registran con `RG(id, nombre, cómo, color, clase, escena, [3 líneas de ayuda])` (syn.js), entran solos al catálogo (ok35 lee los `RG("id"`) y al build (ok34 los mete con glob).
+Sonidos armados: `syn(tipo)` en syn.js (splash, drip, whoosh, wind, sizzle, crowd, thud, crack, squeak, chirp, buzz, honk, rumble, boing, ding, slurp, zap, ice, engine, flap, cheer) y `synLoop("engine"|"wind"|"water"|"sizzle")` con `.set(vol, ritmo)` en cada cuadro (se apaga solo).
+Dibujos nuevos: `src/kpick_extra.txt` (clave|ruta en el clon de ETdoFresh/kenney.nl|tamaño) y `python3 kpick.py <clon> prefijos`.
+Escenas válidas para regD: space moon sky sea city storm volcano snow forest garden farm kitchen road desert build court lane pub golf school table arcade workshop circus cave beach.
+
+## Hechos
+- fg01 (A): gravedad, planetas, gancho, zigzag, escalones, bumeran, copter, satelite, reaccion, globo
+- fg02 (B): lancha, derrape, canoa, bandeja, pluma, arovolador, escudo, botella, pozo, zombis
+- fg03 (C): antiaerea, curling, pool, penales, boxeo, saltoesqui, asado, vias, cruce, paracaidista
+
+## Ideas para las próximas (no repetir mecánica)
+surf (quedate en la cresta), alunizaje (mantené para frenar), globosagua (tirá desde el balcón), tirolesa (mantené para frenar bajo troncos), pintor (pintá la cerca), guerra de nieve (mantené para esconderte), cuchillas (mantené para caminar, soltá antes de las cuchillas), platos chinos (tocá el plato que se frena), martillo olímpico (soltá al girar), cañonazos (tocá el lado para disparar), escoba (equilibrá con el dedo), abducción (ovni: mantené el rayo sobre la vaca)

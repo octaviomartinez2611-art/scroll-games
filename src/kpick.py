@@ -43,6 +43,13 @@ for k in ['cookingKnife', 'lollypop', 'candyBar', 'cupcake', 'donutSprinkles', '
 IMG['rc_lights'] = (R + 'Objects/lights.png', 90)
 for k in ['car_green_1', 'car_black_1']: IMG['rc_' + k] = (R + 'Cars/' + k + '.png', 80)
 for k in ['snake', 'giraffe', 'elephant', 'parrot', 'zebra', 'gorilla', 'crocodile', 'walrus']: IMG['an_' + k] = (A + k + '.png', 96)
+# lista extra (una línea por dibujo: clave|ruta dentro del clon|tamaño máximo)
+_EX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kpick_extra.txt')
+if os.path.exists(_EX):
+    for ln in open(_EX, encoding='utf-8'):
+        ln = ln.strip()
+        if ln and not ln.startswith('#'):
+            k2, p2, m2 = ln.split('|'); IMG[k2] = (p2, int(m2))
 SND = {'pop': 'kenney_impactsounds/Audio/impactGeneric_light_002.ogg', 'punch': 'kenney_impactsounds/Audio/impactPunch_medium_001.ogg',
        'wood': 'kenney_impactsounds/Audio/impactWood_light_002.ogg', 'glass': 'kenney_impactsounds/Audio/impactGlass_medium_001.ogg',
        'metal': 'kenney_impactsounds/Audio/impactMetal_light_001.ogg', 'soft': 'kenney_impactsounds/Audio/impactSoft_medium_001.ogg',

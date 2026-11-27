@@ -1,0 +1,108 @@
+# tanda A (150 nuevos)
+tn_m_idle|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_idle.png|110
+tn_f_idle|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_idle.png|110
+tn_m_run0|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_run0.png|110
+tn_f_run0|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_run0.png|110
+tn_m_run1|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_run1.png|110
+tn_f_run1|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_run1.png|110
+tn_m_run2|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_run2.png|110
+tn_f_run2|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_run2.png|110
+tn_m_jump|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_jump.png|110
+tn_f_jump|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_jump.png|110
+tn_m_fall|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_fall.png|110
+tn_f_fall|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_fall.png|110
+tn_m_hang|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_hang.png|110
+tn_f_hang|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_hang.png|110
+tn_m_cheer0|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_cheer0.png|110
+tn_f_cheer0|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_cheer0.png|110
+tn_m_cheer1|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_cheer1.png|110
+tn_f_cheer1|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_cheer1.png|110
+tn_m_hurt|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_hurt.png|110
+tn_f_hurt|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_hurt.png|110
+tn_m_kick|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_kick.png|110
+tn_f_kick|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_kick.png|110
+tn_m_climb0|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_climb0.png|110
+tn_f_climb0|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_climb0.png|110
+tn_m_climb1|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_climb1.png|110
+tn_f_climb1|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_climb1.png|110
+tn_m_duck|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_duck.png|110
+tn_f_duck|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_duck.png|110
+tn_m_hold|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_hold.png|110
+tn_f_hold|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_hold.png|110
+tn_m_attackKick|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_attackKick.png|110
+tn_f_attackKick|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_attackKick.png|110
+tn_m_slide|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_slide.png|110
+tn_f_slide|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_slide.png|110
+tn_m_rope|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_rope.png|110
+tn_f_rope|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_rope.png|110
+tn_m_walk0|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_walk0.png|110
+tn_f_walk0|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_walk0.png|110
+tn_m_walk1|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_walk1.png|110
+tn_f_walk1|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_walk1.png|110
+tn_m_walk2|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_walk2.png|110
+tn_f_walk2|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_walk2.png|110
+tn_m_walk3|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_walk3.png|110
+tn_f_walk3|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_walk3.png|110
+tn_m_fallDown|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_fallDown.png|110
+tn_f_fallDown|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_fallDown.png|110
+tn_m_down|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_down.png|110
+tn_f_down|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_down.png|110
+tn_m_side|kenney_tooncharacters1/Male person/PNG/Poses/character_malePerson_side.png|110
+tn_f_side|kenney_tooncharacters1/Female person/PNG/Poses/character_femalePerson_side.png|110
+pr_planet|platformer-pack-redux-360-assets/PNG/Ground/Planet/planet.png|96
+pr_planetMid|platformer-pack-redux-360-assets/PNG/Ground/Planet/planetMid.png|96
+pr_planetCenter|platformer-pack-redux-360-assets/PNG/Ground/Planet/planetCenter.png|96
+pr_planetHalf_mid|platformer-pack-redux-360-assets/PNG/Ground/Planet/planetHalf_mid.png|96
+sx_astro001|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_001.png|90
+sx_astro002|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_002.png|90
+sx_astro003|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_003.png|90
+sx_astro004|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_004.png|90
+sx_astro005|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_005.png|90
+sx_astro006|kenney_spaceshooterextension/PNG/Sprites/Astronauts/spaceAstronauts_006.png|90
+sx_rocket001|kenney_spaceshooterextension/PNG/Sprites/Rockets/spaceRockets_001.png|110
+sx_rocket002|kenney_spaceshooterextension/PNG/Sprites/Rockets/spaceRockets_002.png|110
+sx_rocket003|kenney_spaceshooterextension/PNG/Sprites/Rockets/spaceRockets_003.png|110
+sx_rocket004|kenney_spaceshooterextension/PNG/Sprites/Rockets/spaceRockets_004.png|110
+bg_castles|background-elements-redux/Backgrounds/backgroundCastles.png|512
+bg_empty|background-elements-redux/Backgrounds/backgroundEmpty.png|512
+bg_desert|background-elements-redux/Backgrounds/backgroundDesert.png|512
+bge_mountainA|background-elements-redux/Backgrounds/Elements/mountainA.png|360
+bge_mountainB|background-elements-redux/Backgrounds/Elements/mountainB.png|360
+bge_mountainC|background-elements-redux/Backgrounds/Elements/mountainC.png|360
+bge_hills|background-elements-redux/Backgrounds/Elements/hills.png|360
+bge_hillsLarge|background-elements-redux/Backgrounds/Elements/hillsLarge.png|360
+bge_cloudLayer1|background-elements-redux/Backgrounds/Elements/cloudLayer1.png|360
+bge_cloudLayerB1|background-elements-redux/Backgrounds/Elements/cloudLayerB1.png|360
+bge_mountains|background-elements-redux/Backgrounds/Elements/mountains.png|360
+# tanda B
+zb_walk1|kenney_platformercharacters/PNG/Zombie/Poses/zombie_walk1.png|100
+zb_walk2|kenney_platformercharacters/PNG/Zombie/Poses/zombie_walk2.png|100
+zb_hurt|kenney_platformercharacters/PNG/Zombie/Poses/zombie_hurt.png|100
+zb_fall|kenney_platformercharacters/PNG/Zombie/Poses/zombie_fall.png|100
+zb_idle|kenney_platformercharacters/PNG/Zombie/Poses/zombie_idle.png|100
+pi_dinghy1|kenney_piratepack/PNG/Default size/Ships/dinghySmall1.png|80
+pi_expl1|kenney_piratepack/PNG/Default size/Effects/explosion1.png|90
+pi_dinghy2|kenney_piratepack/PNG/Default size/Ships/dinghySmall2.png|80
+pi_expl2|kenney_piratepack/PNG/Default size/Effects/explosion2.png|90
+pi_dinghy3|kenney_piratepack/PNG/Default size/Ships/dinghySmall3.png|80
+pi_expl3|kenney_piratepack/PNG/Default size/Effects/explosion3.png|90
+pi_ship2|kenney_piratepack/PNG/Default size/Ships/ship (2).png|110
+pi_ship3|kenney_piratepack/PNG/Default size/Ships/ship (3).png|110
+pi_ship6|kenney_piratepack/PNG/Default size/Ships/ship (6).png|110
+pi_ship8|kenney_piratepack/PNG/Default size/Ships/ship (8).png|110
+pi_ball|kenney_piratepack/PNG/Default size/Ship parts/cannonBall.png|30
+fd_sodaBottle|foodKit_v1.2/Side/sodaBottle.png|120
+fd_bottleKetchup|foodKit_v1.2/Side/bottleKetchup.png|120
+fd_bottleOil|foodKit_v1.2/Side/bottleOil.png|120
+# tanda C
+sx_mis001|kenney_spaceshooterextension/PNG/Sprites/Missiles/spaceMissiles_001.png|80
+sx_mis004|kenney_spaceshooterextension/PNG/Sprites/Missiles/spaceMissiles_004.png|80
+sx_mis010|kenney_spaceshooterextension/PNG/Sprites/Missiles/spaceMissiles_010.png|80
+sx_mis019|kenney_spaceshooterextension/PNG/Sprites/Missiles/spaceMissiles_019.png|80
+fd_meatRaw|foodKit_v1.2/Side/meatRaw.png|110
+fd_meatCooked|foodKit_v1.2/Side/meatCooked.png|110
+fd_meatRibs|foodKit_v1.2/Side/meatRibs.png|110
+fd_sausage|foodKit_v1.2/Side/sausage.png|110
+fd_skewer|foodKit_v1.2/Side/skewer.png|110
+fd_corn|foodKit_v1.2/Side/corn.png|110
+fd_hotDog|foodKit_v1.2/Side/hotDog.png|110

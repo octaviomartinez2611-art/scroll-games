@@ -40,6 +40,10 @@ MECA = [
   ("Torreta", ["torreta"]),
 ]
 KEEP = [i for _, l in MECA for i in l]
+# los 150 nuevos (27/11: "150 juegos más, todos con mecánicas diferentes"): todos entran
+import glob as _g, re as _re
+for _f in sorted(_g.glob('fg[0-9]*.js')):
+    KEEP += _re.findall(r'RG\("([a-z0-9]+)"', open(_f, encoding='utf-8').read())
 assert len(KEEP) == len(set(KEEP))
 R35('  (function () { var sd = 20260;', '  var KEEP2 = %s; CATALOG = CATALOG.filter(function (g) { return KEEP2.indexOf(g.id) >= 0; }); /* ok35: 2 por mecánica */\n  (function () { var sd = 20260;' % json.dumps(KEEP))
 print('ok35', len(KEEP))
