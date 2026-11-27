@@ -36,6 +36,12 @@
       else if (k === "ice") { tn(v * 0.3, 0.25, "triangle", 2200 * r, 1800 * r); nz(v * 0.3, 0.2, "highpass", 5000, 3000, 2); }
       else if (k === "engine") { tn(v * 0.3, 0.4, "sawtooth", 70 * r, 110 * r, 0.05); }
       else if (k === "flap") { nz(v, 0.09, "bandpass", 700 * r, 400, 1.2, 0.01); }
+      else if (k === "bark") { tn(v * 0.5, 0.12, "sawtooth", 520 * r, 260 * r, 0.005); nz(v * 0.5, 0.12, "bandpass", 1100 * r, 600, 2, 0.005); setTimeout(function () { try { tn(v * 0.45, 0.1, "sawtooth", 480 * r, 240 * r, 0.005); nz(v * 0.4, 0.1, "bandpass", 1000 * r, 600, 2, 0.005); } catch (e) {} }, 160); }
+      else if (k === "moo") { tn(v * 0.4, 0.9, "sawtooth", 150 * r, 115 * r, 0.15); tn(v * 0.2, 0.9, "triangle", 300 * r, 230 * r, 0.15); }
+      else if (k === "whistle") { tn(v * 0.35, 0.35, "square", 2300 * r, 2350 * r, 0.01); tn(v * 0.2, 0.35, "sine", 2600 * r, 2500 * r, 0.01); }
+      else if (k === "snore") { nz(v, 0.9, "bandpass", 180 * r, 260 * r, 2, 0.4); }
+      else if (k === "rope") { nz(v, 0.18, "bandpass", 300 * r, 1500 * r, 2, 0.06); }
+      else if (k === "step") { nz(v, 0.06, "lowpass", 900 * r, 200, 1, 0.003); }
       else if (k === "cheer") { syn("crowd", v); tn(v * 0.25, 0.5, "triangle", 660, 990, 0.05); }
     } catch (e) {}
   }
