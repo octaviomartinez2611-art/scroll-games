@@ -798,5 +798,6 @@ R32('this.juice = !!JUICE[this.cfg.id];', 'this.juice = !!JUICE[this.cfg.id] || 
 FUERA_NEW = ["tejo", "vaso", "rieles", "gelatina", "fantasma", "levadizo", "bocon", "rapidos", "montana", "moto", "clavado", "papa", "fogata", "inflador", "aspiradora", "espadas", "carpintero", "almohada", "paracaidas", "frenar", "equilibrista", "mozo", "hamaca", "remo", "trapecio", "faro", "sacos", "ovni", "papilla", "jirafa"]
 R32('"s_frd2"];', '"s_frd2", ' + ', '.join('"%s"' % x for x in FUERA_NEW) + '];')
 print('ok32')
+exec(open('ok33.py', encoding='utf-8').read())
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')
