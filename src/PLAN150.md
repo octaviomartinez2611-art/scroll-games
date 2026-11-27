@@ -4,7 +4,7 @@ Sonidos armados: `syn(tipo)` en syn.js (splash, drip, whoosh, wind, sizzle, crow
 Dibujos nuevos: `src/kpick_extra.txt` (clave|ruta en el clon de ETdoFresh/kenney.nl|tamaño) y `python3 kpick.py <clon> prefijos`.
 Escenas válidas para regD: space moon sky sea city storm volcano snow forest garden farm kitchen road desert build court lane pub golf school table arcade workshop circus cave beach.
 
-OJO nombres del motor: antes de construir correr `python3 chknames.py` (avisa si un juego pisa una propiedad del motor). Pasó con `ramp` (Mortal: colgaba el juego siguiente), `cv` (Rally: el canvas) y `best` (Colinas: borraba el récord). Bots inteligentes de las tandas nuevas: `sweep/smart4.js` (scratchpad).
+OJO nombres del motor: antes de construir correr `python3 chknames.py` (avisa si un juego pisa una propiedad del motor). Pasó con `ramp` (Mortal: colgaba el juego siguiente), `cv` (Rally: el canvas) y `best` (Colinas: borraba el récord). Bots inteligentes de las tandas nuevas: `sweep/smart4.js` y `smart5.js` (scratchpad). OJO: `sg_cloud1/2` son nubes huecas (solo borde): usar `jp_cloud`; `pi_dinghy*` es un bote visto desde arriba.
 
 ## Hechos
 - fg01 (A): gravedad, planetas, gancho, zigzag, escalones, bumeran, copter, satelite, reaccion, globo
@@ -16,6 +16,7 @@ OJO nombres del motor: antes de construir correr `python3 chknames.py` (avisa si
 - fg07 (G): topadora, onda, colectivo, mira, impulso, faro2, soplador, hamaca2, demoledora2, cometa
 - fg08 (H): cuerdafloja, colinas, gato2, mortal, rally, escudos, arana, trapecio2, guardavidas, chorro2
 - fg09 (I): saltasoga, tiburon, etapas, corral, jabalina, cienmetros, palillos, peloton, macetas, perro
+- fg10 (J): aros, reflector, gaviotas, buzo, carga, malvavisco, sapito, lazo, hamster, ballenas
 
 ## Ideas para las próximas (no repetir mecánica)
 surf (quedate en la cresta), alunizaje (mantené para frenar), globosagua (tirá desde el balcón), tirolesa (mantené para frenar bajo troncos), pintor (pintá la cerca), guerra de nieve (mantené para esconderte), cuchillas (mantené para caminar, soltá antes de las cuchillas), platos chinos (tocá el plato que se frena), martillo olímpico (soltá al girar), cañonazos (tocá el lado para disparar), escoba (equilibrá con el dedo), abducción (ovni: mantené el rayo sobre la vaca)
