@@ -4,7 +4,7 @@ Sonidos armados: `syn(tipo)` en syn.js (splash, drip, whoosh, wind, sizzle, crow
 Dibujos nuevos: `src/kpick_extra.txt` (clave|ruta en el clon de ETdoFresh/kenney.nl|tamaño) y `python3 kpick.py <clon> prefijos`.
 Escenas válidas para regD: space moon sky sea city storm volcano snow forest garden farm kitchen road desert build court lane pub golf school table arcade workshop circus cave beach.
 
-OJO nombres del motor: antes de construir correr `python3 chknames.py` (avisa si un juego pisa una propiedad del motor). Pasó con `ramp` (Mortal: colgaba el juego siguiente), `cv` (Rally: el canvas) y `best` (Colinas: borraba el récord). Bots inteligentes de las tandas nuevas: `sweep/smart4.js` y `smart5.js` (scratchpad). OJO: `sg_cloud1/2` son nubes huecas (solo borde): usar `jp_cloud`; `pi_dinghy*` es un bote visto desde arriba.
+OJO nombres del motor: antes de construir correr `python3 chknames.py` (avisa si un juego pisa una propiedad del motor). Pasó con `ramp` (Mortal: colgaba el juego siguiente), `cv` (Rally: el canvas) y `best` (Colinas: borraba el récord). Bots inteligentes de las tandas nuevas: `sweep/smart4.js` y `smart5.js` (scratchpad). OJO: `sg_cloud1/2` son nubes huecas (solo borde): usar `jp_cloud`; `pi_dinghy*` y `pi_ship*` son barcos vistos desde arriba (no usarlos de costado).
 
 OJO: si un fg tiene un error de sintaxis el build se cuelga (mkcat espera la página). Antes de construir: `node --check` del archivo envuelto en `(function(){ ... })();`.
 
@@ -22,6 +22,7 @@ OJO: si un fg tiene un error de sintaxis el build se cuelga (mkcat espera la pá
 - fg11 (K): piano, torrecanon, pang, torta, hachas, barrera, defensa, justa, barman, lobos
 - fg12 (L): pared, minigolf2, rotonda, huevos, burbujas2, dron, leon, soldador, broma, remate
 - fg13 (M): pescaprofunda, cadena, escalada2, pendulo, rio, manguera, linterna2, oso2, sortija2, vidrios2
+- fg14 (N): cardumen, candado2, ritmo, matamoscas, tejado, helirescate, ovillo, wheelie, anillos, submarino
 
 ## Ideas para las próximas (no repetir mecánica)
 surf (quedate en la cresta), alunizaje (mantené para frenar), globosagua (tirá desde el balcón), tirolesa (mantené para frenar bajo troncos), pintor (pintá la cerca), guerra de nieve (mantené para esconderte), cuchillas (mantené para caminar, soltá antes de las cuchillas), platos chinos (tocá el plato que se frena), martillo olímpico (soltá al girar), cañonazos (tocá el lado para disparar), escoba (equilibrá con el dedo), abducción (ovni: mantené el rayo sobre la vaca)
