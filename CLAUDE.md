@@ -112,7 +112,7 @@ Los 30 (f9/f10) y los 100 conocidos (f11…f18) existieron en los commits 1065d0
 - Datos que "se borran" (27/11): en los registros de Netlify (herramienta observability `get-request-logs`) se ve que su cuenta guarda y recupera el estado. Se agregó `navigator.storage.persist()` (ok34). Si vuelve a decir que se borra algo, preguntar QUÉ ve en cero.
 
 ## 150 juegos nuevos (27/11 13:44: "150 juegos más, todos con mecánicas diferentes y escenarios diferentes, con realismo y buenos sonidos acorde al juego")
-- Avance, reglas y lista de ideas en `src/PLAN150.md` (leerlo antes de seguir). Se publican de a tandas de 10 en el artefacto.
+- Avance, reglas y lista de ideas en `src/PLAN150.md`. TERMINADOS los 150 (fg01…fg15.js, 10 por archivo): catálogo 205 juegos. Antes de construir un fg nuevo: `node --check` (un error de sintaxis cuelga el build) y `python3 src/chknames.py` (avisa si un juego pisa un nombre del motor: pasó con `ramp`, `cv`, `best`). Bots inteligentes por tanda: `sweep/smart4.js`…`smart10.js` en el scratchpad.
 
 ## Funcionamiento
 - DESLIZAR = EL NATIVO DEL TELÉFONO (scroll-snap). 18/11 00:29 se quejó de scrolls sin querer; probé manejar el deslizamiento con JS (`touch-action: none` + seguir el dedo): con umbral 70 px dijo "imposible, muy duro", con 26 px "el peor scroll del planeta, tiembla y es duro". VOLVÍ al nativo. NO volver a reemplazar el scroll nativo. Lo que quedó de build5 ok31: los toques responden al APOYAR el dedo (antes al levantarlo) y si el teléfono empieza a deslizar se suelta lo que estaba apretado. Pruebas `sweep/swipe2.js`, `ntest/swnet.js`.

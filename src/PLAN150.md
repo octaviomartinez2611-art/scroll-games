@@ -23,6 +23,9 @@ OJO: si un fg tiene un error de sintaxis el build se cuelga (mkcat espera la pá
 - fg12 (L): pared, minigolf2, rotonda, huevos, burbujas2, dron, leon, soldador, broma, remate
 - fg13 (M): pescaprofunda, cadena, escalada2, pendulo, rio, manguera, linterna2, oso2, sortija2, vidrios2
 - fg14 (N): cardumen, candado2, ritmo, matamoscas, tejado, helirescate, ovillo, wheelie, anillos, submarino
+- fg15 (O): vela, girar, doblesalto, ascensor2, focas, mariposas2, tuercas, globosube, paraguas3, avioncirculo
+
+TERMINADO (27/11): los 150 están hechos. Catálogo: 205 juegos (55 + 150). Barrido `sweep2.js 0 999`: 0 errores.
 
 ## Ideas para las próximas (no repetir mecánica)
 surf (quedate en la cresta), alunizaje (mantené para frenar), globosagua (tirá desde el balcón), tirolesa (mantené para frenar bajo troncos), pintor (pintá la cerca), guerra de nieve (mantené para esconderte), cuchillas (mantené para caminar, soltá antes de las cuchillas), platos chinos (tocá el plato que se frena), martillo olímpico (soltá al girar), cañonazos (tocá el lado para disparar), escoba (equilibrá con el dedo), abducción (ovni: mantené el rayo sobre la vaca)
