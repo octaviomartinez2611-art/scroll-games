@@ -127,6 +127,7 @@ Los 30 (f9/f10) y los 100 conocidos (f11…f18) existieron en los commits 1065d0
 - Amigos/chat: buscador con lupa, liga con medallas, avatar en el chat, burbujas redondeadas, botón de enviar con flecha.
 - Juegos viejos con fondo liso: cronómetros en estadio y Clavala / Hockey de mesa en neón (`SCX` en ok36.py, cambia `decor`). Matamoscas: mantel a cuadros rojo.
 - Algoritmo (algo2.js punto 12): tiempo jugado comparado con la partida normal de ese juego (`TR.md`, mediana del servidor), parecidos por mecánica (`GFAM` de ok35), control y escenario (`SCENE_BY`), y `P.ni`. Servidor: `computeTrends` devuelve `lk`, `sv`, `md`.
+- Simulación nueva `t38.js` en el scratchpad (gustos por escenario: cielo/espacio, agua, ciudad/cancha; 36 jugadores): v4 acierta 34/50/63/71/73 % en los juegos 1-10/11-20/21-40/41-60/61-80; la anterior 30/38/57/65/69 % (azar 18 %). `t37.js` quedó viejo (usa familias que ya no están).
 - Pruebas: `ntest/tour3.js` (recorre todas las pantallas con dos cuentas; `sh ntest/run.sh` reinicia el servidor de prueba, que guarda en memoria).
 
 ## Funcionamiento
