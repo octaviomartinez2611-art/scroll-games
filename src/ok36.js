@@ -50,7 +50,7 @@
   function capFor(sl) {
     if (!sl || sl.querySelector(".cap2")) return; var cfg = sl.cfg, gn = sl.querySelector(".gname"), daily = gn && /^Desafío de hoy/.test(gn.textContent);
     var cap = document.createElement("div"); cap.className = "cap2";
-    var hp = HELP[cfg.id], line = hp ? hp[0] + (hp[1] ? ". " + hp[1] : "") : String(cfg.how || "").replace(/\.$/, "");
+    var hp = HELP[cfg.id], line = hp ? hp[0] : String(cfg.how || "").split(". ")[0].replace(/\.$/, "");
     cap.innerHTML = (daily ? '<em class="tag">Desafío de hoy</em>' : "") + '<b></b><div class="ds"><span></span><em class="more" hidden>más</em></div><div class="rv" hidden></div>';
     cap.querySelector("b").textContent = cfg.name; cap.querySelector(".ds span").textContent = line;
     // tocar el nombre o la descripción abre la ayuda (la descripción no entra entera)
@@ -84,9 +84,7 @@
 
   /* hojas: cruz arriba, tocar afuera cierra */
   function sheetX(sh) { var c = sh.querySelector(".card"); if (!c || c.querySelector(".shx")) return; var x = document.createElement("button"); x.className = "shx"; x.setAttribute("aria-label", "Cerrar"); x.innerHTML = IC36.x; x.onclick = function () { closeSheets(); }; c.appendChild(x); sh.addEventListener("click", function (e) { if (e.target === sh) closeSheets(); }); }
-  $("shOk").textContent = "Jugar"; $("sdT").textContent = "Enviar a";
-  var rkh = document.createElement("p"); rkh.className = "rkh"; rkh.textContent = "Entre tus amigos"; $("shRank").parentNode.insertBefore(rkh, $("shRank"));
-  $("rHelp").addEventListener("click", function () { rkh.hidden = !$("shRank").children.length; $("shRank").hidden = rkh.hidden; });
+  $("sdT").textContent = "Enviar a";
 
   /* compartir: copiar link, compartir y "No me interesa" (lo saca del feed, como en TikTok) */
   var shAct = document.createElement("div"); shAct.className = "shact";
@@ -109,25 +107,28 @@
   });
   var waB = document.createElement("a"); waB.className = "shbtn"; waB.target = "_blank"; waB.rel = "noopener"; waB.innerHTML = '<i class="wa">' + IC36.wa + '</i><span>WhatsApp</span>'; shAct.appendChild(waB);
   $("rSend").addEventListener("click", function () { var id = curId(); if (id) waB.href = "https://wa.me/?text=" + encodeURIComponent(shareTxt(id)); shLink.hidden = true; });
-  actBtn(IC36.share, "Más", false, function () {
-    var id = curId(), u = linkOf(id), sp = this.querySelector("span");
-    var nope = function () { copyTxt(shareTxt(id), function (ok) { sp.textContent = ok ? "Copiado" : "Copialo abajo"; setTimeout(function () { sp.textContent = "Más"; }, 1800); }); };
-    try { if (navigator.share) { navigator.share({ title: "Toki", text: shareTxt(id), url: u }).catch(function (e) { if (!e || e.name !== "AbortError") nope(); }); return; } } catch (e) {}
-    nope();
-  });
   actBtn(IC36.no, "No me interesa", false, function () {
     var a = activeIdx(), id = curId(); if (!id) return; P.ni = P.ni || {}; P.ni[id] = 1; save(); closeSheets();
     trimAfter(a); fillFeed(a); setTimeout(function () { feed.scrollTo({ top: (a + 1) * feed.clientHeight, behavior: "smooth" }); }, 80);
   });
   $("sendList").parentNode.insertBefore(shAct, $("sendCancel"));
   $("sendList").parentNode.insertBefore(shLink, $("sendCancel"));
+  // Compartir = el menú para compartir del teléfono (el de iPhone). Si el teléfono o la página no lo permiten, se abre la hoja propia.
+  var shOwn = false;
+  $("rSend").addEventListener("click", function (e) {
+    if (shOwn || !navigator.share) return; var id = curId(); if (!id) return;
+    e.stopImmediatePropagation();
+    var ownSheet = function () { shOwn = true; $("rSend").click(); shOwn = false; };
+    try { navigator.share({ title: "Toki", text: shareTxt(id), url: linkOf(id) }).catch(function (er) { if (!er || er.name !== "AbortError") ownSheet(); }); }
+    catch (er) { ownSheet(); }
+  }, true);
 
   /* ajustes en su propia hoja (como el menú de TikTok) */
   var setSh = document.createElement("div"); setSh.className = "sheet"; setSh.id = "setSheet"; setSh.hidden = true;
   setSh.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-labelledby="stT"><h2 id="stT">Ajustes</h2></div>';
   $("sheet").parentNode.insertBefore(setSh, $("sheet"));
   closeSheets = (function (o) { return function () { o.apply(this, arguments); setSh.hidden = true; }; })(closeSheets);
-  [$("sheet"), $("sendSheet"), $("pickSheet"), setSh].forEach(sheetX);
+  [$("sendSheet"), $("pickSheet"), setSh].forEach(sheetX);
 
   /* perfil como TikTok: arriba el nombre, números, botones, pestañas con íconos y grilla de juegos con su imagen */
   (function () {
