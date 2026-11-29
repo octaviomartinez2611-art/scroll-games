@@ -75,7 +75,7 @@
         else if (f.tm > f.lt) { f.st = "fly"; f.ft = rnd(0.8, 1.6); f.tx = rnd(40, this.W - 110); f.ty = rnd(this.pt + 90, this.H - this.pb - 90); } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#f4ead2"; c.fillRect(0, 0, W, H); c.fillStyle = "#e8d8b4"; for (i = 0; i < W; i += 44) for (var y = 0; y < H; y += 44) if (((i + y) / 44) % 2) c.fillRect(i, y, 44, 44);
+      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#fbf6ee"; c.fillRect(0, 0, W, H); c.fillStyle = "rgba(214,48,72,0.32)"; for (i = 0; i < W; i += 56) c.fillRect(i, 0, 28, H); for (var y = 0; y < H; y += 56) c.fillRect(0, y, W, 28);
       art(c, "fd_cake", 90, H * 0.36, 90); art(c, "fd_plate", W - 150, H * 0.6, 100); art(c, "fd_cupcake", W - 150, H * 0.58, 50); art(c, "fd_bread", 100, H * 0.72, 90);
       for (i = 0; i < this.fl.length; i++) { var f = this.fl[i]; c.save(); c.translate(f.x, f.y); if (f.st === "land") { c.fillStyle = "rgba(0,0,0,0.15)"; c.beginPath(); c.ellipse(0, 10, 14, 4, 0, 0, TAU); c.fill(); } art(c, f.st === "fly" ? (Math.floor(now / 40) % 2 ? "pr_fly" : "pr_fly_move") : "pr_fly", 0, 0, f.st === "fly" ? 30 : 34); c.restore(); if (f.pat < 3) { c.fillStyle = "rgba(255,77,109,0.6)"; c.fillRect(f.x - 15, f.y + 22, 30 * f.pat / 3, 3); } }
       if (this.sw) { var s = this.sw, a = 1 - s.t / 0.25; c.save(); c.translate(s.x, s.y); c.globalAlpha = a; c.fillStyle = "#3ddc84"; c.fillRect(-30, -30, 60, 60); c.strokeStyle = "#2a9a5a"; c.lineWidth = 2; for (var q = -24; q <= 24; q += 12) { c.beginPath(); c.moveTo(q, -30); c.lineTo(q, 30); c.moveTo(-30, q); c.lineTo(30, q); c.stroke(); } c.fillStyle = "#c98a4b"; c.fillRect(-4, 30, 8, 90); c.restore(); c.globalAlpha = 1; }

@@ -51,5 +51,6 @@ FUERA_FG = ['gancho', 'reaccion', 'lancha', 'derrape', 'pool', 'vias', 'cruce', 
             'helirescate', 'pescaprofunda', 'escalada2', 'linterna2', 'wheelie', 'mariposas2', 'avioncirculo', 'gato2', 'cuerdafloja', 'boxeo']
 KEEP = [i for i in KEEP if i not in FUERA_FG]
 assert len(KEEP) == len(set(KEEP))
-R35('  (function () { var sd = 20260;', '  var KEEP2 = %s; CATALOG = CATALOG.filter(function (g) { return KEEP2.indexOf(g.id) >= 0; }); /* ok35: 2 por mecánica */\n  (function () { var sd = 20260;' % json.dumps(KEEP))
+GFAM = {i: 'm:' + m for m, l in MECA for i in l if len(l) > 1}
+R35('  (function () { var sd = 20260;', '  var GFAM = ' + json.dumps(GFAM) + '; var KEEP2 = %s; CATALOG = CATALOG.filter(function (g) { return KEEP2.indexOf(g.id) >= 0; }); /* ok35: 2 por mecánica */\n  (function () { var sd = 20260;' % json.dumps(KEEP))
 print('ok35', len(KEEP))

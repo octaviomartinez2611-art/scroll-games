@@ -801,5 +801,6 @@ print('ok32')
 # ok33 (racha de juegos) se sacó el 27/11: "a nadie le importa la racha"
 exec(open('ok34.py', encoding='utf-8').read())
 exec(open('ok35.py', encoding='utf-8').read())
+exec(open('ok36.py', encoding='utf-8').read())
 open('swipe-arcade.html','w',encoding='utf-8').write(s)
 open('chk.js','w').write(s[s.index('<script>')+8:s.rindex('</script>')]); print('ok19')

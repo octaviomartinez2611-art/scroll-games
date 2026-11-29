@@ -47,10 +47,14 @@ function engOf(s, likes, saved, id) {
   return e / n;
 }
 export function computeTrends(states) {
-  const sum = {}, cnt = {}, liked = [];
+  const sum = {}, cnt = {}, liked = [], lk = {}, sv = {}, secs = {};
   for (const P of states) {
     if (!P || !P.st) continue;
     const L = P.likes || {}, S = P.saved || {}, mine = [];
+    for (const id in L) lk[id] = (lk[id] || 0) + 1;
+    for (const id in S) sv[id] = (sv[id] || 0) + 1;
+    // Cuánto dura una partida normal de cada juego (para comparar justo: un cronómetro dura menos que un corredor).
+    for (const id in P.st) { const q = P.st[id] || {}, n = Math.max(q.n || 0, 1); if ((q.t || 0) > 1) (secs[id] = secs[id] || []).push(Math.min(q.t, 3000) / n); }
     for (const id in P.st) { const e = engOf(P.st[id] || {}, L, S, id); if (e === null) continue; sum[id] = (sum[id] || 0) + e; cnt[id] = (cnt[id] || 0) + 1; if (e > 0.8) mine.push([id, e]); }
     mine.sort((a, b) => b[1] - a[1]); liked.push(mine.slice(0, 40).map((x) => x[0]));
   }
@@ -62,7 +66,8 @@ export function computeTrends(states) {
   }
   const nb = {};
   for (const a in co) { const arr = []; for (const b in co[a]) { const sm = co[a][b] / Math.sqrt(lc[a] * lc[b]); if (co[a][b] >= 2 && sm > 0.15) arr.push([b, +sm.toFixed(2)]); } arr.sort((x, y) => y[1] - x[1]); if (arr.length) nb[a] = arr.slice(0, 8); }
-  return { pop, nb, users: liked.length };
+  const md = {}; for (const id in secs) { const v = secs[id].sort((x, y) => x - y); if (v.length >= 2) md[id] = Math.round(v[Math.floor(v.length / 2)]); }
+  return { pop, nb, lk, sv, md, users: liked.length };
 }
 // Para el administrador: qué juegos se saltean más y cuáles enganchan más, con los datos reales de todos (sin nombres).
 export function computeGameStats(states, cat) {
