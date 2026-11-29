@@ -71,7 +71,7 @@
   slides.forEach(capFor);
 
   /* barra de la derecha: los íconos de siempre (contorno) con el nombre de cada uno abajo (29/11: "estaba bien como antes, poné los nombres") */
-  [["rLike", "Me gusta"], ["rSave", "Guardar"], ["rSend", "Compartir"], ["rHelp", "Ayuda"]].forEach(function (q) { var s = $(q[0]).querySelector("span"); if (s) s.textContent = q[1]; });
+  [["rLike", "Me gusta"], ["rSave", "Guardar"], ["rSend", "Enviar"], ["rHelp", "Ayuda"]].forEach(function (q) { var s = $(q[0]).querySelector("span"); if (s) s.textContent = q[1]; });
   function railCounts() {
     var a = clamp(activeIdx(), 0, N - 1), sl = slides[a]; if (!sl) return;
     capRival(sl);
@@ -113,15 +113,18 @@
   });
   $("sendList").parentNode.insertBefore(shAct, $("sendCancel"));
   $("sendList").parentNode.insertBefore(shLink, $("sendCancel"));
-  // Compartir = el menú para compartir del teléfono (el de iPhone). Si el teléfono o la página no lo permiten, se abre la hoja propia.
-  var shOwn = false;
-  $("rSend").addEventListener("click", function (e) {
-    if (shOwn || !navigator.share) return; var id = curId(); if (!id) return;
-    e.stopImmediatePropagation();
-    var ownSheet = function () { shOwn = true; $("rSend").click(); shOwn = false; };
-    try { navigator.share({ title: "Toki", text: shareTxt(id), url: linkOf(id) }).catch(function (er) { if (!er || er.name !== "AbortError") ownSheet(); }); }
-    catch (er) { ownSheet(); }
-  }, true);
+  // 29/11: DOS botones. "Enviar" = mandarlo a un amigo dentro de Toki (la hoja de siempre).
+  // "Compartir" = el menú para compartir del teléfono (el de iPhone: WhatsApp, Instagram, mensajes…).
+  var rShare = document.createElement("button"); rShare.id = "rShare"; rShare.setAttribute("aria-label", "Compartir");
+  rShare.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14.5V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 11H5v9.5h14V11h-1"/></svg><span>Compartir</span>';
+  $("rSend").parentNode.insertBefore(rShare, $("rHelp"));
+  rShare.addEventListener("click", function () {
+    var id = curId(); if (!id) return;
+    var fallback = function () { $("rSend").click(); $("sdT").textContent = "Compartir"; };
+    try { if (navigator.share) { navigator.share({ title: "Toki", text: shareTxt(id), url: linkOf(id) }).catch(function (er) { if (!er || er.name !== "AbortError") fallback(); }); return; } } catch (er) {}
+    fallback();
+  });
+  $("rSend").addEventListener("click", function () { $("sdT").textContent = "Enviar a"; });
 
   /* ajustes en su propia hoja (como el menú de TikTok) */
   var setSh = document.createElement("div"); setSh.className = "sheet"; setSh.id = "setSheet"; setSh.hidden = true;
