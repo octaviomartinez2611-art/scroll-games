@@ -11,6 +11,7 @@
     grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>',
     bm: '<svg viewBox="0 0 24 24"><path d="M6.6 3.5h10.8c.6 0 1.1.5 1.1 1.1v15.6l-6.5-4.4-6.5 4.4V4.6c0-.6.5-1.1 1.1-1.1z"/></svg>',
     ht: '<svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.2 3.5 9.3c0-2.6 2-4.3 4.2-4.3 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.2 0 4.2 1.7 4.2 4.3 0 5.9-8.5 11.2-8.5 11.2z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24"><path d="M4 20l1.2-4A8 8 0 1 1 8.3 19z"/><path d="M9.2 8.6c.3-.6.9-.5 1.1 0l.5 1.3c.1.3 0 .6-.3.9l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.3-.3.6-.4.9-.3l1.3.5c.5.2.6.8 0 1.1-1.6 1-5.2-1.5-5.8-4.2-.1-.6-.1-1.2 0-1.6z" fill="#fff" stroke="none"/></svg>',
     link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></svg>',
     no: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>',
@@ -49,10 +50,16 @@
   function capFor(sl) {
     if (!sl || sl.querySelector(".cap2")) return; var cfg = sl.cfg, gn = sl.querySelector(".gname"), daily = gn && /^Desafío de hoy/.test(gn.textContent);
     var cap = document.createElement("div"); cap.className = "cap2";
-    var hp = HELP[cfg.id], line = hp ? hp[0] : String(cfg.how || "").split(". ")[0].replace(/\.$/, "");
-    cap.innerHTML = (daily ? '<em class="tag">Desafío de hoy</em>' : "") + "<b></b><span></span><div class=\"rv\" hidden></div>";
-    cap.querySelector("b").textContent = cfg.name; cap.querySelector("span").textContent = line;
+    var hp = HELP[cfg.id], line = hp ? hp[0] + (hp[1] ? ". " + hp[1] : "") : String(cfg.how || "").replace(/\.$/, "");
+    cap.innerHTML = (daily ? '<em class="tag">Desafío de hoy</em>' : "") + '<b></b><div class="ds"><span></span><em class="more" hidden>más</em></div><div class="rv" hidden></div>';
+    cap.querySelector("b").textContent = cfg.name; cap.querySelector(".ds span").textContent = line;
+    // tocar el nombre o la descripción abre la ayuda (la descripción no entra entera)
+    [cap.querySelector("b"), cap.querySelector(".ds")].forEach(function (el) {
+      el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      el.addEventListener("click", function (e) { e.stopPropagation(); if (slides[activeIdx()] === sl) $("rHelp").click(); });
+    });
     sl.appendChild(cap);
+    requestAnimationFrame(function () { var s2 = cap.querySelector(".ds span"); cap.querySelector(".more").hidden = !(s2.scrollWidth > s2.clientWidth + 1); });
   }
   function capRival(sl) {
     if (!sl) return; var rv = sl.querySelector(".cap2 .rv"); if (!rv) return; var id = sl.cfg.id, ra = rankFor(id), top = null, k;
@@ -63,13 +70,10 @@
   addSlide = (function (o) { return function (cfg) { o.call(this, cfg); capFor(slides[slides.length - 1]); }; })(addSlide);
   slides.forEach(capFor);
 
-  /* barra de la derecha: íconos llenos con el número de me gusta / guardados de todos */
-  $("rLike").innerHTML = IC36.like + "<span>Me gusta</span>"; $("rSave").innerHTML = IC36.save + "<span>Guardar</span>";
-  $("rSend").innerHTML = IC36.send + "<span>Enviar</span>"; $("rHelp").innerHTML = IC36.help + "<span>Ayuda</span>";
+  /* barra de la derecha: los íconos de siempre (contorno) con el nombre de cada uno abajo (29/11: "estaba bien como antes, poné los nombres") */
+  [["rLike", "Me gusta"], ["rSave", "Guardar"], ["rSend", "Compartir"], ["rHelp", "Ayuda"]].forEach(function (q) { var s = $(q[0]).querySelector("span"); if (s) s.textContent = q[1]; });
   function railCounts() {
-    var a = clamp(activeIdx(), 0, N - 1), sl = slides[a]; if (!sl) return; var id = sl.cfg.id;
-    var nl = (TR.lk && TR.lk[id]) || 0, ns = (TR.sv && TR.sv[id]) || 0; if (P.likes[id] && !nl) nl = 1; if (P.saved[id] && !ns) ns = 1;
-    $("rLike").querySelector("span").textContent = nl ? fmt36(nl) : "Me gusta"; $("rSave").querySelector("span").textContent = ns ? fmt36(ns) : "Guardar";
+    var a = clamp(activeIdx(), 0, N - 1), sl = slides[a]; if (!sl) return;
     capRival(sl);
   }
   syncRail = (function (o) { return function () { o.apply(this, arguments); railCounts(); }; })(syncRail);
@@ -88,17 +92,35 @@
   var shAct = document.createElement("div"); shAct.className = "shact";
   function actBtn(ic, lbl, red, fn) { var b = document.createElement("button"); b.innerHTML = '<i' + (red ? ' class="red"' : '') + '>' + ic + '</i><span></span>'; b.querySelector("span").textContent = lbl; b.onclick = fn; shAct.appendChild(b); return b; }
   function curId() { var sl = slides[activeIdx()]; return sl && sl.cfg.id; }
-  function linkOf(id) { return location.origin + location.pathname + "#" + id.replace(/_/g, "-"); }
+  var SITE = "https://swipe-arcade-juegos.netlify.app/";
+  function linkOf(id) { return SITE + "#" + id.replace(/_/g, "-"); }
+  function shareTxt(id) { var g = byId[id]; return "Jugá a " + (g ? g.name : "esto") + " en Toki: " + linkOf(id); }
+  // el link a la vista y ya marcado, por si el teléfono no deja copiar solo
+  var shLink = document.createElement("div"); shLink.className = "shlink"; shLink.hidden = true; shLink.innerHTML = '<input readonly aria-label="Link del juego">';
+  var shIn = shLink.querySelector("input"); shIn.addEventListener("focus", function () { shIn.select(); });
+  function copyTxt(u, done) {
+    var fall = function () { var ok = false; try { shLink.hidden = false; shIn.value = u; shIn.focus(); shIn.select(); shIn.setSelectionRange(0, u.length); ok = document.execCommand("copy"); } catch (e) {} done(ok); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(function () { done(true); }, fall); return; } } catch (e) {}
+    fall();
+  }
   var cpB = actBtn(IC36.link, "Copiar link", false, function () {
-    var u = linkOf(curId()), sp = cpB.querySelector("span"), ok = function () { sp.textContent = "Copiado"; setTimeout(function () { sp.textContent = "Copiar link"; }, 1400); };
-    try { navigator.clipboard.writeText(u).then(ok, function () {}); } catch (e) {}
+    var u = linkOf(curId()), sp = cpB.querySelector("span");
+    copyTxt(u, function (ok) { sp.textContent = ok ? "Copiado" : "Copialo abajo"; setTimeout(function () { sp.textContent = "Copiar link"; }, 1800); });
   });
-  if (navigator.share) actBtn(IC36.share, "Compartir", false, function () { var g = byId[curId()]; try { navigator.share({ title: "Toki · " + g.name, url: linkOf(g.id) }).catch(function () {}); } catch (e) {} });
+  var waB = document.createElement("a"); waB.className = "shbtn"; waB.target = "_blank"; waB.rel = "noopener"; waB.innerHTML = '<i class="wa">' + IC36.wa + '</i><span>WhatsApp</span>'; shAct.appendChild(waB);
+  $("rSend").addEventListener("click", function () { var id = curId(); if (id) waB.href = "https://wa.me/?text=" + encodeURIComponent(shareTxt(id)); shLink.hidden = true; });
+  actBtn(IC36.share, "Más", false, function () {
+    var id = curId(), u = linkOf(id), sp = this.querySelector("span");
+    var nope = function () { copyTxt(shareTxt(id), function (ok) { sp.textContent = ok ? "Copiado" : "Copialo abajo"; setTimeout(function () { sp.textContent = "Más"; }, 1800); }); };
+    try { if (navigator.share) { navigator.share({ title: "Toki", text: shareTxt(id), url: u }).catch(function (e) { if (!e || e.name !== "AbortError") nope(); }); return; } } catch (e) {}
+    nope();
+  });
   actBtn(IC36.no, "No me interesa", false, function () {
     var a = activeIdx(), id = curId(); if (!id) return; P.ni = P.ni || {}; P.ni[id] = 1; save(); closeSheets();
     trimAfter(a); fillFeed(a); setTimeout(function () { feed.scrollTo({ top: (a + 1) * feed.clientHeight, behavior: "smooth" }); }, 80);
   });
   $("sendList").parentNode.insertBefore(shAct, $("sendCancel"));
+  $("sendList").parentNode.insertBefore(shLink, $("sendCancel"));
 
   /* ajustes en su propia hoja (como el menú de TikTok) */
   var setSh = document.createElement("div"); setSh.className = "sheet"; setSh.id = "setSheet"; setSh.hidden = true;
@@ -119,23 +141,21 @@
     pp.insertBefore(bt, pp.querySelector(".tabs2"));
     var db = $("dailyBtn"), dn = $("dailyName"); db.innerHTML = ""; var dth = document.createElement("i"); dth.className = "dth thm"; var dtx = document.createElement("span"); dtx.className = "dtx"; dtx.innerHTML = "<span>Desafío de hoy</span>"; dtx.appendChild(dn); var go = document.createElement("span"); go.className = "go"; go.textContent = "Jugar";
     db.appendChild(dth); db.appendChild(dtx); db.appendChild(go); pp.insertBefore(db, bt.nextSibling);
-    var t2 = pp.querySelector(".tabs2"), tp = document.createElement("button"); tp.setAttribute("role", "tab"); tp.id = "tabPlayed"; tp.setAttribute("aria-label", "Jugados"); tp.innerHTML = IC36.grid; t2.insertBefore(tp, t2.firstChild);
     $("tabSaved").innerHTML = IC36.bm; $("tabSaved").setAttribute("aria-label", "Guardados"); $("tabLiked").innerHTML = IC36.ht; $("tabLiked").setAttribute("aria-label", "Me gusta");
-    tp.addEventListener("click", function () { profTab = "played"; renderProfile(); });
     var card = setSh.querySelector(".card"), mv = [], n = $("tiles").nextSibling;
     while (n) { mv.push(n); n = n.nextSibling; }
     mv.forEach(function (el) { if (el !== db) card.appendChild(el); });
     $("pMenu").addEventListener("click", function () { setSh.hidden = false; });
     $("pEdit").addEventListener("click", function () { var ni = $("nameIn"); if (ni.readOnly) $("photoIn").click(); else { ni.focus(); ni.select(); } });
     $("pAdd").addEventListener("click", function () { setView("friends"); setTimeout(function () { var a = $("addIn"); if (a && !a.closest("[hidden]")) a.focus(); }, 60); });
-    profTab = "played";
+    profTab = "saved";
   })();
   renderProfile = (function (o) {
     return function () {
       o.apply(this, arguments);
       var me = typeof ME !== "undefined" && ME ? "@" + ME : (P.name || "Jugador"), frs = typeof FR !== "undefined" && FR ? FR : (P.friends || []);
       $("pHandle").textContent = me; $("stFr").textContent = frs.length;
-      ["Played", "Saved", "Liked"].forEach(function (k) { $("tab" + k).setAttribute("aria-selected", String(profTab === k.toLowerCase())); });
+      ["Saved", "Liked"].forEach(function (k) { $("tab" + k).setAttribute("aria-selected", String(profTab === k.toLowerCase())); });
       thLater($("dailyBtn").querySelector(".dth"), dailyGame().id);
       var t = $("tiles"), ids; t.innerHTML = "";
       if (profTab === "played") ids = CATALOG.filter(function (g) { var s = P.st[g.id]; return (P.best[g.id] || 0) > 0 || (s && s.t > 4); }).sort(function (a, b) { return ((P.st[b.id] || {}).ls || 0) - ((P.st[a.id] || {}).ls || 0); });
