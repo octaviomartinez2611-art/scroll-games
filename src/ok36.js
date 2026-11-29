@@ -113,17 +113,15 @@
   });
   $("sendList").parentNode.insertBefore(shAct, $("sendCancel"));
   $("sendList").parentNode.insertBefore(shLink, $("sendCancel"));
-  // 29/11: DOS botones. "Enviar" = mandarlo a un amigo dentro de Toki (la hoja de siempre).
-  // "Compartir" = el menú para compartir del teléfono (el de iPhone: WhatsApp, Instagram, mensajes…).
-  var rShare = document.createElement("button"); rShare.id = "rShare"; rShare.setAttribute("aria-label", "Compartir");
-  rShare.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14.5V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 11H5v9.5h14V11h-1"/></svg><span>Compartir</span>';
-  $("rSend").parentNode.insertBefore(rShare, $("rHelp"));
-  rShare.addEventListener("click", function () {
-    var id = curId(); if (!id) return;
-    var fallback = function () { $("rSend").click(); $("sdT").textContent = "Compartir"; };
-    try { if (navigator.share) { navigator.share({ title: "Toki", text: shareTxt(id), url: linkOf(id) }).catch(function (er) { if (!er || er.name !== "AbortError") fallback(); }); return; } } catch (er) {}
-    fallback();
-  });
+  // 29/11 00:55: UN botón "Enviar" en la barra. Adentro: tus amigos de Toki y un botón "Compartir" que abre el menú del teléfono (el de iPhone).
+  var shB = document.createElement("button"); shB.innerHTML = '<i class="red">' + IC36.share + '</i><span>Compartir</span>';
+  shB.onclick = function () {
+    var id = curId(), sp = shB.querySelector("span"); if (!id) return;
+    var nope = function () { copyTxt(shareTxt(id), function (ok) { sp.textContent = ok ? "Copiado" : "Copialo abajo"; setTimeout(function () { sp.textContent = "Compartir"; }, 1800); }); };
+    try { if (navigator.share) { navigator.share({ title: "Toki", text: shareTxt(id), url: linkOf(id) }).catch(function (er) { if (!er || er.name !== "AbortError") nope(); }); return; } } catch (er) {}
+    nope();
+  };
+  shAct.insertBefore(shB, shAct.firstChild);
   $("rSend").addEventListener("click", function () { $("sdT").textContent = "Enviar a"; });
 
   /* ajustes en su propia hoja (como el menú de TikTok) */
