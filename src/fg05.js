@@ -153,6 +153,12 @@
   }), "farm", ["Tocá para volar", "Pasá cuando las aspas dejan lugar", "Perdés si te pega un aspa"]);
 
   /* E8. Sumo: tocá rapidísimo para empujar al otro luchador afuera del círculo */
+  function sumoMan(c, x, y, skin, belt, fl, sq, now) { c.save(); c.translate(x, y); c.scale(fl * sq, 1 / sq);
+    c.fillStyle = skin; c.beginPath(); c.ellipse(-20, 52, 16, 22, 0.2, 0, TAU); c.fill(); c.beginPath(); c.ellipse(20, 52, 16, 22, -0.2, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(0, 8, 46, 54, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(0,0,0,0.08)"; c.beginPath(); c.ellipse(10, 18, 30, 36, 0, 0, TAU); c.fill();
+    c.fillStyle = belt; c.fillRect(-46, 28, 92, 18); c.fillRect(-9, 40, 18, 24);
+    c.strokeStyle = skin; c.lineWidth = 18; c.lineCap = "round"; c.beginPath(); c.moveTo(22, -16); c.lineTo(52, -8); c.stroke(); dot(c, 56, -8, 11, skin);
+    dot(c, 14, -50, 22, skin); c.fillStyle = "#1b1e24"; c.beginPath(); c.arc(14, -54, 22, PI, TAU); c.fill(); dot(c, 8, -78, 8, "#1b1e24"); dot(c, 24, -50, 3, "#1b1e24"); c.fillStyle = "#1b1e24"; c.fillRect(20, -58, 10, 3); c.fillStyle = "#c9784f"; c.fillRect(22, -40, 8, 3); c.restore(); }
   RG("sumo", "Sumo", "Tocá rapidísimo para empujar al otro luchador afuera del círculo antes de que te saque a vos.", "#ff9f1c", G("Sumo", { jz: true, real: true,
     init: function () { this.rd = 0; this.newR(); },
     newR: function () { this.rd++; this.pos = 0; this.v = 0; this.go = 0.8; this.done = 0; this.cpu = 3.4 + this.rd * 0.35; },
@@ -166,8 +172,7 @@
       var c = this.ctx, W = this.W, H = this.H; c.fillStyle = "#3a2a20"; c.fillRect(0, 0, W, H); for (var i = 0; i < 24; i++) dot(c, (i * 47) % W, this.pt + 40 + (i * 29) % 100, 10, "#4d3a2c");
       var cx = this.cx - 25, cy = H * 0.58; c.fillStyle = "#e9d9a8"; c.beginPath(); c.ellipse(cx, cy, 170, 70, 0, 0, TAU); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 6; c.beginPath(); c.ellipse(cx, cy, 150, 58, 0, 0, TAU); c.stroke();
       var mx = cx + this.pos * 0.9; var sq = this.sq > 0 ? 1.06 : 1;
-      c.save(); c.translate(mx - 40, cy - 30); c.scale(sq, 1 / sq); dot(c, 0, 0, 44, "#ffd9b3"); c.fillStyle = "#ff4d6d"; c.fillRect(-44, 14, 88, 22); c.restore(); art(c, "tn_m_hold", mx - 40, cy - 70, 60);
-      c.save(); c.translate(mx + 40, cy - 30); dot(c, 0, 0, 44, "#e8b98f"); c.fillStyle = "#4a90d9"; c.fillRect(-44, 14, 88, 22); c.restore(); c.save(); c.translate(mx + 40, cy - 70); c.scale(-1, 1); art(c, "tn_m_hold", 0, 0, 60); c.restore();
+      sumoMan(c, mx - 50, cy - 40, "#f2c49b", "#ff4d6d", 1, sq, now); sumoMan(c, mx + 50, cy - 40, "#d9a27a", "#3a78bf", -1, 1, now);
       if (this.go <= 0 && !this.done) this.ghost(cx, H - this.pb - 40, now);
     }
   }), "arcade", ["Tocá rapidísimo", "Sacalo del círculo", "Perdés si te saca a vos"]);

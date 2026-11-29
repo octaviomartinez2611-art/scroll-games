@@ -2,6 +2,8 @@
   /* fondo que cubre toda la pantalla (escala al alto y se repite a lo ancho) */
   function rbg(c, k, W, H, off, fill) {
     var im = ART[k]; if (!okImg(im)) { c.fillStyle = fill || "#9fd3e8"; c.fillRect(0, 0, W, H); return; }
+    if (k.indexOf("bge_cloud") === 0) { for (var q = 0; q < 4; q++) { var cw = 90 + (q % 2) * 50, cx0 = ((q * 157 - (off || 0) * 0.6) % (W + cw * 2) + W + cw * 2) % (W + cw * 2) - cw; art(c, "jp_cloud", cx0, H * (0.18 + (q % 3) * 0.17), cw); } return; }
+    if (k.indexOf("bge_") === 0) { var sh = Math.min(H * 0.45, 190), sw = sh * im.naturalWidth / im.naturalHeight, so = ((off || 0) % sw + sw) % sw; for (var sx = -so; sx < W; sx += sw) c.drawImage(im, sx, H - sh, sw + 1, sh); return; }
     var s = H / im.naturalHeight, w = im.naturalWidth * s, o = ((off || 0) % w + w) % w;
     for (var x = -o; x < W; x += w) c.drawImage(im, x, 0, w + 1, H);
   }
@@ -114,6 +116,15 @@
   regD("canasta", "Canasta", "Arrastrá el bol de costado y atrapá todas las frutas.", "#3ddc84", Canasta, "farm");
 
   /* 4. Hamburguesa: atrapá los ingredientes y armá la hamburguesa más alta */
+  function ingr(c, k, x, y, w) { var h2 = w / 2; c.save(); c.translate(x, y);
+    if (k === "meatPatty") { c.fillStyle = "#7a4a2a"; c.beginPath(); c.roundRect ? c.roundRect(-h2, -9, w, 18, 9) : c.rect(-h2, -9, w, 18); c.fill(); c.strokeStyle = "#5a3018"; c.lineWidth = 2; for (var i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * w / 6 - 4, -6); c.lineTo(i * w / 6 + 4, 6); c.stroke(); } }
+    else if (k === "cheese") { c.fillStyle = "#ffc21a"; c.fillRect(-h2, -5, w, 10); c.beginPath(); c.moveTo(-h2 * 0.5, 5); c.lineTo(-h2 * 0.35, 16); c.lineTo(-h2 * 0.2, 5); c.moveTo(h2 * 0.3, 5); c.lineTo(h2 * 0.45, 13); c.lineTo(h2 * 0.6, 5); c.fill(); }
+    else if (k === "tomatoSlice") { c.fillStyle = "#e23d3d"; c.beginPath(); c.roundRect ? c.roundRect(-h2 * 0.85, -6, w * 0.85, 12, 6) : c.rect(-h2 * 0.85, -6, w * 0.85, 12); c.fill(); c.fillStyle = "#ff8a7a"; c.fillRect(-h2 * 0.6, -2, w * 0.6, 4); }
+    else if (k === "cabbage") { c.fillStyle = "#4caf50"; c.beginPath(); c.moveTo(-h2 - 4, 0); for (var q = 0; q <= 8; q++) c.lineTo(-h2 - 4 + q * (w + 8) / 8, q % 2 ? -8 : 2); c.lineTo(h2 + 4, 6); c.lineTo(-h2 - 4, 6); c.fill(); c.fillStyle = "#7bd67f"; c.fillRect(-h2, -1, w, 3); }
+    else if (k === "eggCooked") { c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(0, 0, h2 * 0.8, 9, 0, 0, TAU); c.fill(); dot(c, 0, -2, 8, "#ffc21a"); }
+    else { art(c, "fd_" + k, 0, 0, w); }
+    c.restore(); }
+
   var ING = ["meatPatty", "cheese", "tomatoSlice", "cabbage", "eggCooked", "meatPatty", "cheese"];
   var Hamburguesa = G("Hamburguesa", { jz: true, real: true, ctl: "drag",
     init: function () { this.bx = this.cx; this.tx = this.cx; this.by = this.H - this.pb - 50; this.st2 = []; this.fr = []; this.sp = 0.7; this.done = 0; },
@@ -130,9 +141,9 @@
     draw: function (now) {
       var c = this.ctx, W = this.W, H = this.H, i; rbg(c, "bg_colorfall", W, H, 0, "#f7c98b");
       c.fillStyle = "#b5693a"; c.fillRect(0, this.by + 10, W, H); c.fillStyle = "#8f4f2a"; c.fillRect(0, this.by + 10, W, 8);
-      for (i = 0; i < this.fr.length; i++) art(c, "fd_" + this.fr[i].k, this.fr[i].x, this.fr[i].y, 80);
+      for (i = 0; i < this.fr.length; i++) ingr(c, this.fr[i].k, this.fr[i].x, this.fr[i].y, 78);
       art(c, "fd_plate", this.bx, this.by + 6, 140);
-      for (i = 0; i < this.st2.length; i++) art(c, "fd_" + this.st2[i].k, this.bx + this.st2[i].dx, this.by - 10 - i * 14, 92);
+      c.fillStyle = "#e8b06a"; c.beginPath(); c.roundRect ? c.roundRect(this.bx - 44, this.by - 14, 88, 14, 6) : c.rect(this.bx - 44, this.by - 14, 88, 14); c.fill(); for (i = 0; i < this.st2.length; i++) ingr(c, this.st2[i].k, this.bx + this.st2[i].dx, this.by - 20 - i * 14, 86);
       if (this.done > 0) { var s = 1 + (1.1 - this.done) * 0.4; c.globalAlpha = Math.min(1, this.done * 2); art(c, "fd_burger", this.bx, this.by - 60 - (1.1 - this.done) * 60, 120 * s); c.globalAlpha = 1; }
       this.ghostDrag(this.by + 30, now);
     }

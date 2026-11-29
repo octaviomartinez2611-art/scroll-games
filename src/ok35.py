@@ -44,6 +44,12 @@ KEEP = [i for _, l in MECA for i in l]
 import glob as _g, re as _re
 for _f in sorted(_g.glob('fg[0-9]*.js')):
     KEEP += _re.findall(r'RG\("([a-z0-9]+)"', open(_f, encoding='utf-8').read())
+# 28/11 "algunos juegos son muy difíciles de entender": fuera los de dos reglas, medidor, apuntar o control al revés
+FUERA_FG = ['gancho', 'reaccion', 'lancha', 'derrape', 'pool', 'vias', 'cruce', 'alunizaje', 'guerranieve', 'martillo2',
+            'escoba', 'balanza', 'bolita', 'laser', 'impulso', 'faro2', 'hamaca2', 'colinas', 'mortal', 'rally', 'peloton',
+            'carga', 'malvavisco', 'sapitos', 'hamster', 'torrecanon', 'barrera', 'antiaerea', 'justa', 'dron', 'girar',
+            'helirescate', 'pescaprofunda', 'escalada2', 'linterna2', 'wheelie', 'mariposas2', 'avioncirculo', 'gato2', 'cuerdafloja', 'boxeo']
+KEEP = [i for i in KEEP if i not in FUERA_FG]
 assert len(KEEP) == len(set(KEEP))
 R35('  (function () { var sd = 20260;', '  var KEEP2 = %s; CATALOG = CATALOG.filter(function (g) { return KEEP2.indexOf(g.id) >= 0; }); /* ok35: 2 por mecánica */\n  (function () { var sd = 20260;' % json.dumps(KEEP))
 print('ok35', len(KEEP))
