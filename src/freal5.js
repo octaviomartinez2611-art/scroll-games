@@ -29,7 +29,7 @@
       else if (this.st4 === "home") { this.cx2 -= 420 * dt; if (this.cx2 <= this.bx0 + 40) { this.cx2 = this.bx0 + 40; smp("confirm", 0.45); this.good(1, this.cx2, this.top + 60, false); this.burst(this.cx2, this.floor, "#ffd23f", 10); this.held = null; this.st4 = "move"; this.dir = 1; if (this.pl.length < 4) { this.fill(); this.add(2); } } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#c2185b"; c.fillRect(0, 0, W, H); c.fillStyle = "#e0307a"; c.fillRect(this.bx0 - 14, this.top - 40, this.bx1 - this.bx0 + 28, this.floor - this.top + 100);
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "neon", { gy: H * 0.55 }); c.fillStyle = "#e0307a"; c.fillRect(this.bx0 - 14, this.top - 40, this.bx1 - this.bx0 + 28, this.floor - this.top + 100);
       c.fillStyle = "#ffe6f0"; c.fillRect(this.bx0, this.top - 26, this.bx1 - this.bx0, this.floor - this.top + 56);
       c.fillStyle = "#ffd23f"; for (i = 0; i < 12; i++) { c.beginPath(); c.arc(this.bx0 + i * (this.bx1 - this.bx0) / 11, this.top - 33, 5, 0, TAU); c.fill(); }
       c.fillStyle = "#4a2040"; c.fillRect(this.bx0, this.floor + 30, 70, 30); c.fillStyle = "#2b1026"; c.fillRect(this.bx0 + 6, this.floor + 30, 58, 22);

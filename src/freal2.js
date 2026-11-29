@@ -1,6 +1,8 @@
   /* ---------- juegos con dibujos reales, tanda 2 (Kenney) ---------- */
   /* fondo que cubre toda la pantalla (escala al alto y se repite a lo ancho) */
+  var RBG_SC = { bg_colorforest: "forest", bg_forest: "forest", bg_colorgrass: "day", bg_colorfall: "autumn", bg_colordesert: "desert", bg_desert: "desert", bg_castles: "day", bg_empty: "day", pr_bg_colored_grass: "day", pr_bg_colored_land: "day", pr_bg_colored_desert: "desert", pr_bg_colored_shroom: "forest", pr_bg_blue_land: "day", jp_bg_layer1: "sky", jp_bg_layer2: "-", jp_bg_layer3: "-", jp_bg_layer4: "-", bge_mountains: "-", bge_hills: "-", bge_hillsLarge: "-", bge_mountainA: "-", bge_mountainB: "-", bge_mountainC: "-", bge_cloudLayer1: "-", bge_cloudLayerB1: "-" };
   function rbg(c, k, W, H, off, fill) {
+    var scm = RBG_SC[k]; if (scm && typeof SC === "function") { if (scm === "-") return; SC(c, W, H, (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000, scm, { gy: H * 0.84, off: (off || 0) * 2.5, pt: 50 }); return; }
     var im = ART[k]; if (!okImg(im)) { c.fillStyle = fill || "#9fd3e8"; c.fillRect(0, 0, W, H); return; }
     if (k.indexOf("bge_cloud") === 0) { for (var q = 0; q < 4; q++) { var cw = 90 + (q % 2) * 50, cx0 = ((q * 157 - (off || 0) * 0.6) % (W + cw * 2) + W + cw * 2) % (W + cw * 2) - cw; art(c, "jp_cloud", cx0, H * (0.18 + (q % 3) * 0.17), cw); } return; }
     if (k.indexOf("bge_") === 0) { var sh = Math.min(H * 0.45, 190), sw = sh * im.naturalWidth / im.naturalHeight, so = ((off || 0) % sw + sw) % sw; for (var sx = -so; sx < W; sx += sw) c.drawImage(im, sx, H - sh, sw + 1, sh); return; }
@@ -172,7 +174,7 @@
       for (i = this.spl.length - 1; i >= 0; i--) { this.spl[i].t += dt; if (this.spl[i].t > 1.2) this.spl.splice(i, 1); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; rtile(c, "sg_bg_wood", 0, 0, W, H, 140);
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "kitchen", { gy: H * 0.86, pt: this.pt });
       for (i = 0; i < this.spl.length; i++) { var s = this.spl[i]; c.globalAlpha = 0.55 * (1 - s.t / 1.2); c.fillStyle = s.c; c.beginPath(); c.arc(s.x, s.y, s.r * (1 + s.t * 0.3), 0, TAU); c.fill(); } c.globalAlpha = 1;
       for (i = 0; i < this.hv.length; i++) { var h = this.hv[i]; rhalf(c, "fd_" + h.k, h.x, h.y, h.w, h.a - h.rot, h.s, h.rot); }
       for (i = 0; i < this.fr.length; i++) { var f = this.fr[i]; art(c, "fd_" + f.k, f.x, f.y, f.w, null, f.rot); }

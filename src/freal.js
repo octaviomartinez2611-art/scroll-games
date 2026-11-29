@@ -21,7 +21,7 @@
     },
     draw: function (now) {
       var c = this.ctx, W = this.W, H = this.H, i, bg = ART.tp_bg;
-      if (okImg(bg)) { var s = H / 480, bw = 800 * s, o = (this.off * 0.25) % bw; for (var x = -o; x < W; x += bw) c.drawImage(bg, x, 0, bw + 1, H); } else { c.fillStyle = "#cfe9f7"; c.fillRect(0, 0, W, H); }
+      SC(c, W, H, now / 1000, "day", { gy: H - this.gh + 6, off: this.off, pt: this.pt, ground: false });
       var floor = H - this.gh;
       for (i = 0; i < this.ob.length; i++) { var o2 = this.ob[i], sx = o2.wx - this.off, topTip = o2.gy - o2.gap / 2, botTip = o2.gy + o2.gap / 2;
         if (okImg(ART.tp_rockdown)) c.drawImage(ART.tp_rockdown, sx - 54, -20, 108, topTip + 20);
@@ -56,7 +56,7 @@
     },
     draw: function (now) {
       var c = this.ctx, W = this.W, H = this.H, i, bg = ART.ss_bg;
-      if (okImg(bg)) { var o = this.scr % 256; for (var y = -256 + o; y < H; y += 256) for (var x = 0; x < W; x += 256) c.drawImage(bg, x, y, 257, 257); } else { c.fillStyle = "#2b1d3a"; c.fillRect(0, 0, W, H); }
+      SC(c, W, H, now / 1000, "space", { vy: this.scr });
       for (i = 0; i < 4; i++) art(c, "ss_star", (i * 97 + 30) % W, ((i * 173 + this.scr * 2) % (H + 20)) - 10, 14);
       for (i = 0; i < this.ls.length; i++) art(c, "ss_laser", this.ls[i].x, this.ls[i].y, 9);
       for (i = 0; i < this.mt.length; i++) { var m = this.mt[i]; if (m.hitT > 0) c.globalAlpha = 0.6; art(c, m.img, m.x, m.y, m.r * 2.3, null, m.en ? 0 : m.rot); c.globalAlpha = 1; }

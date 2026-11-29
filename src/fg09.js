@@ -50,7 +50,7 @@
       c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(42, 7); c.lineTo(52, 6); c.lineTo(47, 11); c.fill(); c.restore();
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; seaBg(c, W, H, this.off, "#2f7fb8"); c.fillStyle = "rgba(255,255,255,0.08)"; for (i = 0; i < 5; i++) { c.beginPath(); c.moveTo(i * 110 + 20, 0); c.lineTo(i * 110 + 70, 0); c.lineTo(i * 110 - 60, H); c.lineTo(i * 110 - 110, H); c.fill(); }
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "underwater", { off: this.off }); c.fillStyle = "rgba(255,255,255,0.08)"; for (i = 0; i < 5; i++) { c.beginPath(); c.moveTo(i * 110 + 20, 0); c.lineTo(i * 110 + 70, 0); c.lineTo(i * 110 - 60, H); c.lineTo(i * 110 - 110, H); c.fill(); }
       rtile(c, "fs_sand", 0, H - this.pb - 30, W, this.pb + 30, 64); art(c, "fs_weed1", 40, H - this.pb - 50, 40); art(c, "fs_coral", W * 0.5, H - this.pb - 46, 60); art(c, "fs_weed2", W - 120, H - this.pb - 52, 40);
       for (i = 0; i < this.fs.length; i++) { var f = this.fs[i]; c.save(); c.translate(f.x, f.y); c.scale(f.d, 1); art(c, f.k, 0, 0, 44); c.restore(); }
       for (i = 0; i < this.ms.length; i++) { var m = this.ms[i]; c.strokeStyle = "#3a4048"; c.lineWidth = 2; c.beginPath(); c.moveTo(m.x, m.y - 400); c.lineTo(m.x, m.y - 20); c.stroke(); c.save(); c.translate(m.x, m.y); c.rotate(m.a * 0.3); c.fillStyle = "#3a4048"; for (var q = 0; q < 8; q++) { c.save(); c.rotate(q * TAU / 8); c.fillRect(-3, -28, 6, 12); c.restore(); } dot(c, 0, 0, 20, "#4a5058"); dot(c, -6, -6, 5, "rgba(255,255,255,0.25)"); dot(c, 0, 0, 4, "#ff4d6d"); c.restore(); }
@@ -74,7 +74,7 @@
     },
     draw: function (now) {
       var c = this.ctx, W = this.W, H = this.H, i, u = Math.min(1, this.alt / 9000);
-      var r1 = Math.round(120 * (1 - u) + 8 * u), g1 = Math.round(200 * (1 - u) + 10 * u), b1 = Math.round(240 * (1 - u) + 30 * u); c.fillStyle = "rgb(" + r1 + "," + g1 + "," + b1 + ")"; c.fillRect(0, 0, W, H);
+      SC(c, W, H, now / 1000, "sky", { vy: this.alt * 0.4 }); c.globalAlpha = u; SC(c, W, H, now / 1000, "space", { vy: this.alt * 0.1 }); c.globalAlpha = 1;
       c.fillStyle = "rgba(255,255,255," + (u * 0.9) + ")"; for (i = 0; i < 50; i++) c.fillRect((i * 97) % W, ((i * 61 + this.alt * 0.05) % H), 2, 2);
       c.globalAlpha = Math.max(0, 1 - u * 2); for (i = 0; i < 6; i++) { var cy = ((i * 170 + this.alt * 0.5) % (H + 200)) - 100; art(c, "jp_cloud", (i * 137) % (W - 60) + 30, cy, 120); } if (this.alt < 900) { c.fillStyle = "#4e9a4a"; c.fillRect(0, H - this.pb - 30 + this.alt * 0.6, W, 400); } c.globalAlpha = 1;
       for (i = 0; i < this.drop.length; i++) { var d = this.drop[i]; c.save(); c.translate(d.x, d.y); c.rotate(d.a); c.fillStyle = d.c; c.fillRect(-20, -26, 40, 52); c.fillStyle = "#5d6570"; c.fillRect(-14, 26, 28, 8); c.restore(); }
@@ -113,7 +113,7 @@
       art(c, "an_cow", 36, -10, 38); c.restore();
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#7cbf5a"; c.fillRect(0, 0, W, H); c.fillStyle = "#6fb24e"; for (i = 0; i < 40; i++) c.fillRect((i * 89) % W, (i * 53) % H, 18, 3);
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "farm", { gy: this.top - 40, pt: this.pt, gcol: ["#6fb24e", "#7cbf5a", "#62a345"] });
       c.fillStyle = "#c9b38f"; c.fillRect(0, this.bot, W, H); c.fillStyle = "#b39b74"; c.fillRect(0, this.bot, W, 5);
       var bx = this.dx, by = this.top; c.fillStyle = "#b3322f"; c.fillRect(bx - 110, by - 120, 220, 120); c.fillStyle = "#8f2522"; c.beginPath(); c.moveTo(bx - 124, by - 116); c.lineTo(bx, by - 170); c.lineTo(bx + 124, by - 116); c.fill();
       c.fillStyle = "#3a2516"; c.fillRect(bx - this.dw + 10, by - 92, (this.dw - 10) * 2, 92); c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(bx - this.dw + 10, by - 92, (this.dw - 10) * 2, 92); c.beginPath(); c.moveTo(bx - this.dw + 10, by - 92); c.lineTo(bx + this.dw - 10, by); c.moveTo(bx + this.dw - 10, by - 92); c.lineTo(bx - this.dw + 10, by); c.stroke();
@@ -139,8 +139,7 @@
       if (this.ph === "land") { if (this.tm > 1.1) this.reset6(); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, cam = this.cam, i; c.fillStyle = "#9fd3e8"; c.fillRect(0, 0, W, H);
-      c.fillStyle = "#5d6570"; c.fillRect(0, this.gy - 250, W, 120); for (i = 0; i < 80; i++) { var px = ((i * 23 - cam * 0.3) % (W + 40) + W + 40) % (W + 40) - 20; dot(c, px, this.gy - 230 + (i % 4) * 26, 8, ["#ff4d6d", "#ffd23f", "#4dc3ff", "#3ddc84", "#ffffff"][i % 5]); }
+      var c = this.ctx, W = this.W, H = this.H, cam = this.cam, i; SC(c, W, H, now / 1000, "stadium", { gy: this.gy - 100, off: cam, pt: this.pt, ground: false });
       c.fillStyle = "#3a4048"; c.fillRect(0, this.gy - 130, W, 8);
       c.fillStyle = "#4e9a4a"; c.fillRect(0, this.gy - 122, W, H); c.fillStyle = "#c2563a"; c.fillRect(0, this.gy - 30, W, 50);
       var zs = [[260, 560, "rgba(61,220,132,0.35)"], [560, 900, "rgba(255,210,63,0.4)"], [900, 2400, "rgba(255,159,28,0.45)"]]; for (i = 0; i < 3; i++) { var z0 = this.lineX + zs[i][0] - cam, z1 = this.lineX + zs[i][1] - cam; c.fillStyle = zs[i][2]; c.fillRect(z0, this.gy - 4, z1 - z0, 30); c.fillStyle = ["#3ddc84", "#ffd23f", "#ff9f1c"][i]; c.fillRect(z0 - 2, this.gy - 40, 4, 40); c.beginPath(); c.moveTo(z0 + 2, this.gy - 40); c.lineTo(z0 + 22, this.gy - 33); c.lineTo(z0 + 2, this.gy - 26); c.fill(); }
@@ -167,7 +166,7 @@
     },
     draw: function (now) {
       var c = this.ctx, W = this.W, H = this.H, i, cam = this.d - 90, ly = [this.H * 0.48, this.H * 0.6, this.H * 0.72];
-      c.fillStyle = "#8fc9e8"; c.fillRect(0, 0, W, H); c.fillStyle = "#5d6570"; c.fillRect(0, ly[0] - 190, W, 110); for (i = 0; i < 90; i++) { var px = ((i * 19 - cam * 0.25) % (W + 30) + W + 30) % (W + 30) - 15; dot(c, px, ly[0] - 175 + (i % 4) * 25, 7, ["#ff4d6d", "#ffd23f", "#4dc3ff", "#ffffff"][i % 4]); }
+      SC(c, W, H, now / 1000, "stadium", { gy: ly[0] - 60, off: cam, pt: this.pt, ground: false });
       c.fillStyle = "#4e9a4a"; c.fillRect(0, ly[0] - 80, W, 30); c.fillStyle = "#c2563a"; c.fillRect(0, ly[0] - 50, W, H); c.fillStyle = "#4e9a4a"; c.fillRect(0, ly[2] + 50, W, H);
       c.fillStyle = "rgba(255,255,255,0.8)"; for (i = 0; i < 4; i++) c.fillRect(0, ly[0] - 50 + i * (ly[1] - ly[0]) + 4, W, 3);
       for (var m = Math.floor(cam / 220) * 220; m < cam + W; m += 220) { c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(m - cam, ly[0] - 46, 3, 3 * (ly[1] - ly[0])); }
@@ -280,7 +279,7 @@
       if (this.x > this.W - 140) { syn("crack", 0.3, 1.8); smp("confirm", 0.3); this.good(2, this.W - 130, this.gy - 140, true); this.lvl++; this.reset7(); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#e9d8b6"; c.fillRect(0, 0, W, H); c.fillStyle = "#dcc79f"; for (i = 0; i < W; i += 46) c.fillRect(i, 0, 4, this.gy);
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "room", { gy: this.gy, pt: this.pt, ground: false, win: false });
       c.fillStyle = "#8a5a33"; c.fillRect(0, this.gy, W, H); c.fillStyle = "#7a4e2c"; for (i = 0; i < W; i += 70) c.fillRect(i, this.gy, 3, H); c.fillStyle = "#5d3a1e"; c.fillRect(0, this.gy - 12, W, 12);
       c.fillStyle = "#3a78bf"; c.fillRect(W * 0.08, this.pt + 80, 110, 80); c.fillStyle = "#9fd3e8"; c.fillRect(W * 0.08 + 6, this.pt + 86, 98, 68);
       var tx = W - 120; c.fillStyle = "#a8743f"; c.fillRect(tx - 40, this.gy - 70, 80, 70); c.fillStyle = "#8a5a33"; c.fillRect(tx - 46, this.gy - 76, 92, 10);

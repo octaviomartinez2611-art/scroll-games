@@ -41,7 +41,7 @@
       for (i = this.co.length - 1; i >= 0; i--) { var cc = this.co[i], cx = cc.wx - this.off; if (cx < -40) { this.co.splice(i, 1); continue; } if (Math.hypot(cx - this.x, cc.y - (this.y - 30)) < 40) { this.co.splice(i, 1); smp("select", 0.35, 1.3); this.good(1, cx, cc.y - 20, false); } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; rbg(c, "jp_bg_layer1", W, H, 0, "#d8f0fb"); rbg(c, "jp_bg_layer2", W, H, this.off * 0.1); rbg(c, "jp_bg_layer3", W, H, this.off * 0.3);
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "snow", { gy: H * 0.8, off: this.off, pt: this.pt, ground: false });
       var gw = 120, o = this.off % (gw - 4); for (var x = -o; x < W + gw; x += gw - 4) art(c, "jp_ground_snow", x + gw / 2, this.gy + 30, gw); c.fillStyle = "#f2fbff"; c.fillRect(0, this.gy + 50, W, H);
       for (i = 0; i < this.co.length; i++) art(c, "jp_gold_1", this.co[i].wx - this.off, this.co[i].y, 32);
       for (i = 0; i < this.ob.length; i++) { var ob = this.ob[i], sx = ob.wx - this.off; if (ob.hit) c.globalAlpha = 0.4; if (ob.fly) art(c, Math.floor(now / 120) % 2 ? "jp_wingMan1" : "jp_wingMan3", sx, this.gy - 90, 60); else for (var q = 0; q < ob.w; q++) art(c, "jp_spike_top", sx + (q - (ob.w - 1) / 2) * 30, this.gy - 4, 30); c.globalAlpha = 1; }

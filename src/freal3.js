@@ -42,7 +42,7 @@
       for (i = this.bb.length - 1; i >= 0; i--) { var b = this.bb[i]; b.t += dt; b.y -= 60 * dt; b.x -= v * dt * 0.6; if (b.t > 1) this.bb.splice(i, 1); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, o = this.off; rtile(c, "fs_water", 0, 0, W, H, 64, 0);
+      var c = this.ctx, W = this.W, H = this.H, i, o = this.off; SC(c, W, H, now / 1000, "underwater", { off: o });
       c.fillStyle = "rgba(255,255,255,0.08)"; for (i = 0; i < 4; i++) { var lx = ((i * 140 - o * 0.3) % (W + 200) + W + 200) % (W + 200) - 100; c.beginPath(); c.moveTo(lx, 0); c.lineTo(lx + 60, 0); c.lineTo(lx + 160, H); c.lineTo(lx + 100, H); c.fill(); }
       var sw = 64, so = o % sw, by = H - this.pb - 30; for (var x = -so; x < W + sw; x += sw) { art(c, "fs_sand", x + sw / 2, by + sw / 2, sw + 1); c.fillStyle = "#e9d9a8"; c.fillRect(x, by + sw, sw + 1, H); }
       for (i = 0; i < 6; i++) { var wx = ((i * 97 - o) % (W + 120) + W + 120) % (W + 120) - 60; art(c, ["fs_weed1", "fs_weed2", "fs_weed3", "fs_coral", "fs_rock", "fs_weed1"][i], wx, by - 10, 48); }

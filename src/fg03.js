@@ -1,5 +1,5 @@
   /* ---------- 150 juegos nuevos, tanda C ---------- */
-  function nightCity(c, W, H, gy, seed) { c.fillStyle = "#1b1530"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; for (var i = 0; i < 30; i++) c.fillRect((i * 97) % W, (i * 53) % (gy * 0.6), 2, 2); dot(c, W * 0.75, H * 0.14, 26, "#fff6c9"); var x = 0, k = 0; while (x < W) { var w = 40 + ((k * 37 + (seed || 0)) % 40), h = 80 + ((k * 61) % 140); c.fillStyle = k % 2 ? "#2d2650" : "#3a3166"; c.fillRect(x, gy - h, w, h + 2); c.fillStyle = "#ffd96a"; for (var yy = gy - h + 10; yy < gy - 10; yy += 18) for (var xx = x + 6; xx < x + w - 8; xx += 12) if (((xx * 7 + yy * 3 + k) % 5) < 2) c.fillRect(xx, yy, 6, 8); x += w + 2; k++; } }
+  function nightCity(c, W, H, gy, seed) { if (typeof SC === "function") { SC(c, W, H, (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000, "nightcity", { gy: gy, off: (seed || 0) * 97 }); return; } c.fillStyle = "#1b1530"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; for (var i = 0; i < 30; i++) c.fillRect((i * 97) % W, (i * 53) % (gy * 0.6), 2, 2); dot(c, W * 0.75, H * 0.14, 26, "#fff6c9"); var x = 0, k = 0; while (x < W) { var w = 40 + ((k * 37 + (seed || 0)) % 40), h = 80 + ((k * 61) % 140); c.fillStyle = k % 2 ? "#2d2650" : "#3a3166"; c.fillRect(x, gy - h, w, h + 2); c.fillStyle = "#ffd96a"; for (var yy = gy - h + 10; yy < gy - 10; yy += 18) for (var xx = x + 6; xx < x + w - 8; xx += 12) if (((xx * 7 + yy * 3 + k) % 5) < 2) c.fillRect(xx, yy, 6, 8); x += w + 2; k++; } }
 
   /* C1. Defensa aérea: tocá el cielo para hacer explotar los misiles antes de que caigan en la ciudad */
   RG("antiaerea", "Defensa aérea", "Tocá el cielo para hacer explotar los misiles antes de que lleguen a la ciudad.", "#ff4d6d", G("Antiaerea", { jz: true, real: true,
@@ -70,7 +70,7 @@
       if (this.ball) { var b = this.ball; b.t += dt * 2.6; if (b.t >= 1) { var out = b.tx < this.gx || b.tx > this.gx + this.gw || b.ty < this.gt; if (!out && Math.abs(b.tx - this.kx) < 50) { syn("thud", 0.5, 0.7); smp("error", 0.4); this.hurt(); } else if (out) { syn("whoosh", 0.4, 0.7); this.hurt(); } else { syn("cheer", 0.4); this.good(1, b.tx, b.ty - 30, Math.abs(b.tx - this.kx) > 120); this.burst(b.tx, b.ty, "#ffffff", 10); } this.ball = null; this.wait = 0.5; } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H; c.fillStyle = "#2d2650"; c.fillRect(0, 0, W, this.gt + 40); for (var i = 0; i < 40; i++) { c.fillStyle = ["#ff4d6d", "#ffd23f", "#4dc3ff", "#ffffff"][i % 4]; dot(c, (i * 37) % W, this.pt + 20 + (i * 23) % 90, 6, c.fillStyle); }
+      var c = this.ctx, W = this.W, H = this.H; var i; SC(c, W, H, now / 1000, "stadium", { gy: this.gt + 60, pt: this.pt, ground: false });
       c.fillStyle = "#4cbf5a"; c.fillRect(0, this.gt + 40, W, H); c.fillStyle = "#3fae4d"; for (var y = this.gt + 40; y < H; y += 50) c.fillRect(0, y, W, 25);
       c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 1.5; for (var x = this.gx; x <= this.gx + this.gw; x += 16) { c.beginPath(); c.moveTo(x, this.gt); c.lineTo(x, this.gb); c.stroke(); } for (var y2 = this.gt; y2 <= this.gb; y2 += 16) { c.beginPath(); c.moveTo(this.gx, y2); c.lineTo(this.gx + this.gw, y2); c.stroke(); }
       c.fillStyle = "#fff"; c.fillRect(this.gx - 8, this.gt - 8, this.gw + 16, 9); c.fillRect(this.gx - 8, this.gt - 8, 9, this.gb - this.gt + 8); c.fillRect(this.gx + this.gw - 1, this.gt - 8, 9, this.gb - this.gt + 8); c.fillRect(0, this.gb, W, 3);
@@ -115,7 +115,7 @@
       if (this.ph === "land") { this.x += 120 * dt * Math.max(0, 1 - this.tm); if (this.tm > 1.1) this.reset4(); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; rbg(c, "bg_empty", W, H, 0, "#d8f0fb"); rbg(c, "bge_mountains", W, H, this.cam * 0.2); var gy = H - this.pb - 60;
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "snow", { gy: H - this.pb - 60, off: this.cam, pt: this.pt, ground: false }); var gy = H - this.pb - 60;
       c.save(); c.translate(-this.cam, 0); c.fillStyle = "#f4fbff"; c.fillRect(-100, gy, W * 6, H); c.fillStyle = "#d6ecf7"; for (i = 0; i < 12; i++) { var mx = this.rx(1) + 250 * (i + 1); c.fillRect(mx, gy, 3, 30); c.fillStyle = i % 2 ? "#ff4d6d" : "#4a90d9"; c.fillRect(mx, gy - 30, 22, 14); c.fillStyle = "#d6ecf7"; }
       c.strokeStyle = "#c98a4b"; c.lineWidth = 14; c.beginPath(); for (var s = 0; s <= 1; s += 0.02) c.lineTo(this.rx(s), this.ry(s) + 18); c.stroke(); c.strokeStyle = "#ffffff"; c.lineWidth = 6; c.beginPath(); for (s = 0; s <= 1; s += 0.02) c.lineTo(this.rx(s), this.ry(s) + 12); c.stroke();
       c.fillStyle = "#8a5a33"; for (s = 0.1; s <= 1; s += 0.15) c.fillRect(this.rx(s) - 3, this.ry(s) + 24, 6, gy - this.ry(s) - 20); c.fillStyle = "#ffd23f"; c.fillRect(this.rx(1) - 4, this.ry(1) + 4, 8, 16);
@@ -200,7 +200,7 @@
       for (i = this.bd2.length - 1; i >= 0; i--) { var b = this.bd2[i], by = this.py + (b.wy - this.off); b.x += b.dir * 60 * dt; if (!b.hit && Math.abs(by - this.py) < 30 && Math.abs(b.x - this.x) < 34 && this.invuln <= 0) { b.hit = 1; syn("chirp", 0.5); this.hurt(); if (this.state !== "play") return; } if (by < -60) this.bd2.splice(i, 1); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#8fd3f5"; c.fillRect(0, 0, W, H); for (i = 0; i < 6; i++) { var cy = ((i * 190 - this.off * 0.6) % (H + 200) + H + 200) % (H + 200) - 100; art(c, "jp_cloud", (i * 131) % (W - 60) + 30, cy, 120); }
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "sky", { vy: -this.off * 0.6 });
       for (i = 0; i < this.rg.length; i++) { var r = this.rg[i], ry = this.py + (r.wy - this.off); c.strokeStyle = "#ff9f1c"; c.lineWidth = 8; c.beginPath(); c.ellipse(r.x, ry, r.w / 2, 12, 0, Math.PI, TAU); c.stroke(); }
       for (i = 0; i < this.bd2.length; i++) { var b = this.bd2[i]; c.save(); c.translate(b.x, this.py + (b.wy - this.off)); c.scale(-b.dir, 1); art(c, Math.floor(now / 120) % 2 ? "jp_wingMan1" : "jp_wingMan3", 0, 0, 48); c.restore(); }
       c.save(); c.translate(this.x, this.py); c.rotate((this.tx - this.x) * 0.004); c.globalAlpha = this.fadeA(); art(c, "tn_m_fall", 0, 0, 64); c.restore(); c.globalAlpha = 1;

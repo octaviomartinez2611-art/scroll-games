@@ -14,7 +14,7 @@
       this.load = onP;
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#c9b48e"; c.fillRect(0, 0, W, H); c.fillStyle = "#b8a27a"; for (var x = 0; x < W; x += 60) c.fillRect(x, 0, 4, this.gy); c.fillStyle = "#5d6570"; c.fillRect(0, this.pt + 20, W, 12);
+      var c = this.ctx, W = this.W, H = this.H, i, x; SC(c, W, H, now / 1000, "workshop", { gy: this.gy, pt: this.pt, ground: false }); c.fillStyle = "#5d6570"; c.fillRect(0, this.pt + 20, W, 12);
       c.fillStyle = "#3a3a46"; c.fillRect(0, this.gy + 40, W, H); brick(c, "ph_stone_plank", (this.pl + this.pr) / 2, this.gy + 20, this.pr - this.pl, 40); c.fillStyle = "#ffd23f"; for (x = this.pl; x < this.pr; x += 30) { c.beginPath(); c.moveTo(x, this.gy); c.lineTo(x + 15, this.gy); c.lineTo(x + 5, this.gy + 8); c.fill(); }
       for (i = 0; i < this.bx.length; i++) { var o = this.bx[i]; c.save(); c.translate(o.position.x, o.position.y); c.rotate(o.angle); art(c, o.k, 0, 0, o.w + 2, o.w + 2); c.restore(); }
       var p = this.dz.position; c.save(); c.translate(p.x, p.y - 6); c.scale(-this.face, 1); art(c, "ck_tractorShovel", 0, 0, 120); c.restore();
@@ -53,8 +53,8 @@
       else if (d > 70) { syn("honk", 0.35, 0.8); this.hurt(); if (this.state !== "play") return; this.stop = this.x + rnd(380, 560); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, cam = this.x - W * 0.35; c.fillStyle = "#b9e6f7"; c.fillRect(0, 0, W, H);
-      for (i = 0; i < 8; i++) { var bx = ((i * 120 - cam * 0.5) % (W + 240) + W + 240) % (W + 240) - 120, bh = 120 + (i * 53) % 140; c.fillStyle = ["#e8b77e", "#c98a4b", "#ffb3c6", "#9fd6f5"][i % 4]; c.fillRect(bx, this.gy - bh, 100, bh); c.fillStyle = "rgba(255,255,255,0.6)"; for (var yy = this.gy - bh + 14; yy < this.gy - 20; yy += 26) for (var xx = bx + 12; xx < bx + 90; xx += 26) c.fillRect(xx, yy, 14, 16); }
+      var c = this.ctx, W = this.W, H = this.H, i, cam = this.x - W * 0.35; SC(c, W, H, now / 1000, "city", { gy: this.gy, off: cam, pt: this.pt, ground: false });
+      for (i = 0; i < 0; i++) { var bx = ((i * 120 - cam * 0.5) % (W + 240) + W + 240) % (W + 240) - 120, bh = 120 + (i * 53) % 140; c.fillStyle = ["#e8b77e", "#c98a4b", "#ffb3c6", "#9fd6f5"][i % 4]; c.fillRect(bx, this.gy - bh, 100, bh); c.fillStyle = "rgba(255,255,255,0.6)"; for (var yy = this.gy - bh + 14; yy < this.gy - 20; yy += 26) for (var xx = bx + 12; xx < bx + 90; xx += 26) c.fillRect(xx, yy, 14, 16); }
       c.fillStyle = "#8a8f99"; c.fillRect(0, this.gy, W, 30); c.fillStyle = "#3a3a46"; c.fillRect(0, this.gy + 30, W, H); c.fillStyle = "#ffffff"; for (var x = -(cam % 60); x < W; x += 60) c.fillRect(x, this.gy + 70, 30, 5);
       var sx = this.stop - cam + W * 0; c.fillStyle = "#3a3a46"; c.fillRect(sx + 40, this.gy - 110, 6, 110); c.fillStyle = "#ffd23f"; c.fillRect(sx + 24, this.gy - 120, 40, 26); c.fillStyle = "rgba(255,210,63,0.35)"; c.fillRect(sx - 45, this.gy + 30, 90, 40);
       if (this.ph !== "board") for (i = 0; i < this.ppl; i++) person(c, i % 2 ? "tn_f_idle" : "tn_m_idle", sx + 70 + i * 26, this.gy - 34, 66, true);

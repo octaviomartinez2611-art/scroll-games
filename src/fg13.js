@@ -40,7 +40,7 @@
       if (this.ph === "done" && this.tm > 0.9 && this.state === "play") this.newR();
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#1a1530"; c.fillRect(0, 0, W, H); c.fillStyle = "#231c40"; for (i = 0; i < 12; i++) { c.beginPath(); c.arc((i * 97) % W, (i * 173) % H, 60 + (i % 4) * 30, 0, TAU); c.fill(); }
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "space", {});
       for (i = 0; i < this.bl.length; i++) { var b = this.bl[i], al = b.t < 1.1 ? 0.5 : 0.5 * (1.3 - b.t) / 0.2; dot(c, b.x, b.y, b.r, (b.c || "#ffffff").replace(")", "") && "rgba(255,255,255," + al * 0.35 + ")"); c.strokeStyle = b.c || "#ffffff"; c.globalAlpha = Math.max(0, al * 1.6); c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.stroke(); c.globalAlpha = 1; }
       for (i = 0; i < this.ds.length; i++) { var d = this.ds[i]; if (d.ex) continue; dot(c, d.x, d.y, 8, d.c); dot(c, d.x - 2, d.y - 2, 3, "rgba(255,255,255,0.6)"); }
       var fr = this.hit / this.ds.length; c.fillStyle = "rgba(255,255,255,0.15)"; c.fillRect(20, this.pt + 24, W - 110, 10); c.fillStyle = fr >= this.need ? "#3ddc84" : "#ffd23f"; c.fillRect(20, this.pt + 24, (W - 110) * Math.min(1, fr), 10); c.fillStyle = "#ffffff"; c.fillRect(20 + (W - 110) * this.need - 2, this.pt + 18, 4, 22);
@@ -87,7 +87,7 @@
     },
     candy: function (c, x, y, r) { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = "#ff4d6d"; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-26, -10); c.lineTo(-26, 10); c.fill(); c.beginPath(); c.moveTo(14, 0); c.lineTo(26, -10); c.lineTo(26, 10); c.fill(); dot(c, 0, 0, 15, "#ff4d6d"); c.strokeStyle = "#ffffff"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 9, 0.3, 2.6); c.stroke(); c.restore(); },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H; c.fillStyle = "#ffe8c4"; c.fillRect(0, 0, W, H); c.fillStyle = "#ffd9a4"; for (var i = 0; i < W; i += 50) c.fillRect(i, 0, 25, H); c.fillStyle = "#8a5a33"; c.fillRect(this.ax - 30, this.ay - 20, 60, 14); dot(c, this.ax, this.ay, 6, "#5d3a1e");
+      var c = this.ctx, W = this.W, H = this.H; var i; SC(c, W, H, now / 1000, "kitchen", { gy: this.jy + 40, pt: this.pt, ground: false }); c.fillStyle = "#8a5a33"; c.fillRect(this.ax - 30, this.ay - 20, 60, 14); dot(c, this.ax, this.ay, 6, "#5d3a1e");
       if (!this.fly) { var x = this.ax + Math.sin(this.a) * this.L, y = this.ay + Math.cos(this.a) * this.L; c.strokeStyle = "#8a5a33"; c.lineWidth = 3; c.beginPath(); c.moveTo(this.ax, this.ay); c.lineTo(x, y); c.stroke(); this.candy(c, x, y, this.a); }
       else { this.candy(c, this.fly.x, this.fly.y, this.fly.r); c.strokeStyle = "#8a5a33"; c.lineWidth = 3; c.beginPath(); c.moveTo(this.ax, this.ay); c.lineTo(this.ax + Math.sin(this.a) * 40, this.ay + 40); c.stroke(); }
       c.fillStyle = "#c98a4b"; c.fillRect(0, this.jy + 40, W, H); var jx = this.jx, jy = this.jy; c.fillStyle = "rgba(220,240,255,0.7)"; c.fillRect(jx - 34, jy - 40, 68, 80); c.fillStyle = "#ff4d6d"; c.fillRect(jx - 38, jy - 46, 76, 10); c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = 3; c.beginPath(); c.moveTo(jx - 24, jy - 30); c.lineTo(jx - 24, jy + 20); c.stroke();
@@ -109,7 +109,7 @@
       var tgt = this.st3[this.cur].x - 80; if (this.jt >= 0) tgt = this.st3[this.cur].x + (this.st3[this.cur + 1].x - this.st3[this.cur].x) * (this.jt / 0.45) - 80; this.off += (tgt - this.off) * Math.min(1, dt * 6);
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, wy = H * 0.55; c.fillStyle = "#6fb24e"; c.fillRect(0, 0, W, wy - 160); for (i = 0; i < 6; i++) art(c, "sg_tree_oak", ((i * 120 - this.off * 0.3) % (W + 120) + W + 120) % (W + 120) - 60, wy - 190, 80);
+      var c = this.ctx, W = this.W, H = this.H, i, wy = H * 0.55; SC(c, W, H, now / 1000, "forest", { gy: wy - 150, off: this.off, pt: this.pt, ground: false });
       c.fillStyle = "#3fa7d6"; c.fillRect(0, wy - 160, W, 320); c.fillStyle = "rgba(255,255,255,0.4)"; for (i = 0; i < 18; i++) c.fillRect(((i * 53 - this.off * 1.2 - now / 8) % (W + 60) + W + 60) % (W + 60) - 30, wy - 150 + (i % 9) * 34, 26, 3); c.fillStyle = "#6fb24e"; c.fillRect(0, wy + 160, W, H);
       for (i = 0; i < this.st3.length; i++) { var s = this.st3[i], x = s.x - this.off, y = wy + s.y, sk = s.safe > 0 ? 0 : clamp((-Math.sin(s.ph) + 0.35) / 0.7, 0, 1); if (x < -60 || x > W + 60) continue; c.fillStyle = "rgba(255,255,255,0.4)"; c.beginPath(); c.ellipse(x, y + 10, 40 + sk * 6, 10, 0, 0, TAU); c.fill(); c.fillStyle = sk > 0.99 ? "rgba(120,120,130,0.3)" : "#8f98a3"; c.beginPath(); c.ellipse(x, y + sk * 16, 34, 16 * (1 - sk * 0.7), 0, PI, TAU); c.fill(); c.fillStyle = "#a8b0ba"; c.beginPath(); c.ellipse(x - 6, y - 6 + sk * 16, 14, 4 * (1 - sk), 0, 0, TAU); c.fill(); }
       var a = this.st3[this.cur], b = this.st3[this.cur + 1], px, py; if (this.jt >= 0) { var u = this.jt / 0.45; px = a.x + (b.x - a.x) * u - this.off; py = wy + a.y + (b.y - a.y) * u - 40 - Math.sin(u * PI) * 70; } else { px = a.x - this.off; py = wy + a.y - 40; }
@@ -172,7 +172,7 @@
       for (i = this.fs.length - 1; i >= 0; i--) { var f = this.fs[i]; if (f.got) { f.y -= 100 * dt; f.gt = (f.gt || 0) + dt; if (f.gt > 0.5) this.fs.splice(i, 1); continue; } f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y > this.by + 140 && f.vy > 0) { this.fs.splice(i, 1); syn("splash", 0.2, 1.2); this.hurt(); if (this.state !== "play") return; } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, bx = this.bx, by = this.by; c.fillStyle = "#9fd3e8"; c.fillRect(0, 0, W, H); rbg(c, "bge_mountains", W, by - 80, 0, "#9fd3e8");
+      var c = this.ctx, W = this.W, H = this.H, i, bx = this.bx, by = this.by; SC(c, W, H, now / 1000, "snow", { gy: by - 80, pt: this.pt, ground: false });
       c.fillStyle = "#6f777f"; c.fillRect(0, by - 80, W, 60); c.fillStyle = "#5d6570"; c.fillRect(0, by - 24, W, 30);
       c.fillStyle = "#5fb3e0"; c.fillRect(bx - 110, by - 80, 220, 220); c.fillStyle = "rgba(255,255,255,0.6)"; for (i = 0; i < 12; i++) c.fillRect(bx - 100 + (i * 37) % 200, by - 80 + ((now / 3 + i * 40) % 220), 3, 24);
       c.fillStyle = "#3f8fc0"; c.fillRect(0, by + 120, W, H); c.fillStyle = "rgba(255,255,255,0.5)"; for (i = 0; i < 10; i++) c.fillRect(((i * 61 + now / 20) % (W + 40)) - 20, by + 130 + (i % 4) * 30, 30, 3); c.fillStyle = "#8f98a3"; c.beginPath(); c.ellipse(bx, by + 6, 60, 18, 0, 0, TAU); c.fill();
@@ -188,7 +188,7 @@
     act: function () { if (this.reach > 0) return; this.reach = 0.25; syn("whoosh", 0.25, 1.4); var x = this.ox + Math.cos(this.a) * this.R; var d = Math.abs(x - this.rx) + (Math.sin(this.a) < 0 ? 999 : 0); if (d < 26 && Math.abs(Math.sin(this.a)) < 0.5) { this.good(1, this.rx, this.oy - 200, d < 8); syn("ding", 0.35, 1.2); smp("bell", 0.3); this.got = 0.6; } else { smp("error", 0.25); this.hurt(); } },
     step: function (dt) { var k = 1 + Math.min(1.4, this.t * 0.014); this.a += 1.2 * k * dt; this.reach = Math.max(0, this.reach - dt); this.got = Math.max(0, this.got - dt); if (Math.floor(this.a / PI) !== Math.floor((this.a - 1.2 * k * dt) / PI)) syn("ding", 0.04, 0.7); },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, ox = this.ox, oy = this.oy, R = this.R; c.fillStyle = "#2a1f3d"; c.fillRect(0, 0, W, H); for (i = 0; i < 30; i++) dot(c, (i * 89) % W, (i * 41) % (H * 0.35), 2, "#ffe7a3");
+      var c = this.ctx, W = this.W, H = this.H, i, ox = this.ox, oy = this.oy, R = this.R; SC(c, W, H, now / 1000, "night", { gy: this.oy + 70, pt: this.pt });
       c.fillStyle = "#c23b32"; c.beginPath(); c.moveTo(ox - R - 40, oy - 180); c.lineTo(ox, oy - 260); c.lineTo(ox + R + 40, oy - 180); c.fill(); for (i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#ffffff" : "#ff4d6d"; c.beginPath(); c.arc(ox - R - 40 + i * (2 * R + 80) / 9, oy - 180, 14, 0, PI); c.fill(); } for (i = 0; i < 12; i++) dot(c, ox - R - 30 + i * (2 * R + 60) / 11, oy - 176, 4, "#ffe066");
       c.fillStyle = "#e8d3a8"; c.fillRect(ox - 6, oy - 180, 12, 200); c.fillStyle = "#8a5a33"; c.beginPath(); c.ellipse(ox, oy + 30, R + 40, 34, 0, 0, TAU); c.fill(); c.fillStyle = "#a8743f"; c.beginPath(); c.ellipse(ox, oy + 22, R + 36, 28, 0, 0, TAU); c.fill();
       c.strokeStyle = "#8a5a33"; c.lineWidth = 3; c.beginPath(); c.moveTo(this.rx + 30, this.pt + 20); c.lineTo(this.rx, oy - 150); c.stroke(); c.strokeStyle = this.got ? "rgba(255,210,63,0.3)" : "#ffd23f"; c.lineWidth = 4; c.beginPath(); c.arc(this.rx, oy - 140, 10, 0, TAU); c.stroke();

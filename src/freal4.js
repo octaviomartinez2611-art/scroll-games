@@ -1,5 +1,5 @@
   /* ---------- juegos con dibujos reales, tanda 4 (Kenney) ---------- */
-  function spaceBg(c, W, H, scr) { var bg = ART.ss_bg; if (okImg(bg)) { var o = scr % 256; for (var y = -256 + o; y < H; y += 256) for (var x = 0; x < W; x += 256) c.drawImage(bg, x, y, 257, 257); } else { c.fillStyle = "#2b1d3a"; c.fillRect(0, 0, W, H); } }
+  function spaceBg(c, W, H, scr) { if (typeof SC === "function") { SC(c, W, H, (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000, "space", { vy: scr || 0 }); return; } var bg = ART.ss_bg; if (okImg(bg)) { var o = scr % 256; for (var y = -256 + o; y < H; y += 256) for (var x = 0; x < W; x += 256) c.drawImage(bg, x, y, 257, 257); } else { c.fillStyle = "#2b1d3a"; c.fillRect(0, 0, W, H); } }
 
   /* 14. Invasores: la nave dispara sola; arrastrala y bajá a los invasores */
   var INV = ["ss2_enemyRed1", "ss2_enemyGreen2", "ss2_enemyBlack3", "ss2_enemyRed5"];

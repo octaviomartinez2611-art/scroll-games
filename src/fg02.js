@@ -1,5 +1,8 @@
   /* ---------- 150 juegos nuevos, tanda B ---------- */
-  function seaBg(c, W, H, off, col) { c.fillStyle = col || "#3fa7d6"; c.fillRect(0, 0, W, H); c.fillStyle = "rgba(255,255,255,0.18)"; for (var i = 0; i < 14; i++) { var y = ((i * 97 + off) % (H + 40)) - 20, x = (i * 151) % W; c.fillRect(x, y, 34, 4); c.fillRect(x + 50, y + 30, 20, 3); } }
+  function seaBg(c, W, H, off, col) { col = col || "#3fa7d6"; c.fillStyle = col; c.fillRect(0, 0, W, H); var tt = (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000, i;
+    c.fillStyle = "rgba(0,30,70,0.1)"; for (i = 0; i < 6; i++) { var py = ((hsh(i) * (H + 300) + off * 0.6) % (H + 300)) - 150; c.beginPath(); c.ellipse(hsh(i * 3) * W, py, 120 + hsh(i) * 90, 50 + hsh(i * 2) * 40, hsh(i * 5), 0, TAU); c.fill(); }
+    c.strokeStyle = "rgba(255,255,255,0.28)"; c.lineWidth = 2; c.lineCap = "round"; for (i = 0; i < 26; i++) { var x = hsh(i * 1.7) * W, y = ((hsh(i * 2.9) * (H + 60) + off) % (H + 60)) - 30, w = 10 + hsh(i) * 18, ph = Math.sin(tt * 2 + i) * 3; c.beginPath(); c.moveTo(x - w, y + ph); c.quadraticCurveTo(x, y - 5 + ph, x + w, y + ph); c.stroke(); }
+    c.fillStyle = "rgba(255,255,255,0.7)"; for (i = 0; i < 12; i++) { var sx = hsh(i * 4.3) * W, sy = ((hsh(i * 6.1) * (H + 40) + off) % (H + 40)) - 20, a = Math.max(0, Math.sin(tt * 3 + i * 1.7)); if (a > 0.6) { c.globalAlpha = (a - 0.6) * 2.5; c.fillRect(sx - 3, sy, 7, 1.5); c.fillRect(sx, sy - 3, 1.5, 7); } } c.globalAlpha = 1; }
   function basket(c, x, y, r, a) { c.save(); c.translate(x, y); c.rotate(a || 0); dot(c, 0, 0, r, "#ff8a2a"); c.strokeStyle = "#3a1f0e"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.stroke(); c.beginPath(); c.arc(-r * 1.3, 0, r, -0.9, 0.9); c.stroke(); c.beginPath(); c.arc(r * 1.3, 0, r, Math.PI - 0.9, Math.PI + 0.9); c.stroke(); c.restore(); }
 
   /* B1. Lancha: mantené para doblar a la izquierda, soltá para doblar a la derecha; pasá entre las boyas */
@@ -82,7 +85,7 @@
       if (Math.abs(this.bv) > 30 && Math.random() < dt * 4) syn("thud", 0.05, 2);
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H; c.fillStyle = "#c2185b"; c.fillRect(0, 0, W, H); for (var i = 0; i < 10; i++) { c.fillStyle = i % 2 ? "#ffd23f" : "#ff4d6d"; c.beginPath(); c.moveTo(W / 2, -60); c.lineTo(i * W / 5 - W * 0.5, H); c.lineTo((i + 1) * W / 5 - W * 0.5, H); c.fill(); } c.fillStyle = "rgba(0,0,0,0.2)"; c.fillRect(0, 0, W, H);
+      var c = this.ctx, W = this.W, H = this.H; var i; SC(c, W, H, now / 1000, "circus", { gy: H - this.pb - 50, pt: this.pt }); c.fillStyle = "rgba(0,0,0,0.2)"; c.fillRect(0, 0, W, H);
       c.fillStyle = "#8a5a33"; c.fillRect(0, H - this.pb - 60, W, H);
       art(c, "tn_f_hold", this.tx5, this.ty5 + 60, 90);
       c.save(); c.translate(this.tx5, this.ty5); c.rotate(this.ang); c.fillStyle = "#d9dee6"; c.fillRect(-this.L / 2, -4, this.L, 10); c.fillStyle = "#aab3bf"; c.fillRect(-this.L / 2, 6, this.L, 4); c.fillRect(-this.L / 2 - 4, -12, 6, 22); c.fillRect(this.L / 2 - 2, -12, 6, 22);
@@ -170,7 +173,7 @@
       if (this.st8 === "bad") { if (!this.sc) { this.sc = 1; syn("thud", 0.4); smp("glass", 0.4, 0.7); this.hurt(); if (this.state !== "play") return; } this.by = Math.min(this.ty6 - 20, this.by + 600 * dt); this.a += (Math.PI / 2 * Math.sign(this.av) - (this.a % TAU)) * Math.min(1, dt * 4); if (this.tm > 0.8) { this.sc = 0; this.toss(); } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H; rtile(c, "sg_bg_wood", 0, 0, W, H, 128); c.fillStyle = "rgba(255,240,210,0.3)"; c.fillRect(0, 0, W, H);
+      var c = this.ctx, W = this.W, H = this.H; SC(c, W, H, now / 1000, "room", { gy: H * 0.62, pt: this.pt, win: false, ground: false });
       c.fillStyle = "#ffffff"; c.fillRect(30, this.pt + 60, 90, 70); c.fillStyle = "#9fd6f5"; c.fillRect(36, this.pt + 66, 37, 58); c.fillRect(77, this.pt + 66, 37, 58);
       c.fillStyle = "#8a4b26"; c.fillRect(0, this.ty6, W, 20); c.fillStyle = "#6b3a1d"; c.fillRect(0, this.ty6 + 20, W, H);
       art(c, "fd_cup", 50, this.ty6 - 24, 44); art(c, "fd_bottleKetchup", W - 110, this.ty6 - 34, 32);
@@ -190,7 +193,7 @@
       var want = this.cur + (this.dr > 0 ? 1 - this.dr / 0.3 : 0); this.cam += (want - this.cam) * Math.min(1, dt * 10);
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i, top = this.pt + 170; c.fillStyle = "#3a2a20"; c.fillRect(0, 0, W, H); rtile(c, "pr_brickBrown", 0, 0, 30, H, 30, -this.cam * this.fh); rtile(c, "pr_brickBrown", W - 80, 0, 80, H, 30, -this.cam * this.fh);
+      var c = this.ctx, W = this.W, H = this.H, i, top = this.pt + 170; SC(c, W, H, now / 1000, "cave", {}); rtile(c, "pr_brickBrown", 0, 0, 30, H, 30, -this.cam * this.fh); rtile(c, "pr_brickBrown", W - 80, 0, 80, H, 30, -this.cam * this.fh);
       for (i = Math.max(0, Math.floor(this.cam) - 1); i < this.cam + 7; i++) { var f = this.fl[i]; if (!f) continue; var y = top + (i - this.cam) * this.fh + 26, l = f.gx - f.gw / 2, r = f.gx + f.gw / 2; if (l > 30) brick(c, "ph_wood_plank", (30 + l) / 2, y, l - 30, 20); if (r < W - 80) brick(c, "ph_wood_plank", (r + W - 80) / 2, y, W - 80 - r, 20);
         c.fillStyle = "rgba(255,210,63,0.15)"; c.beginPath(); c.moveTo(60 + (i % 3) * 90, y - 90); c.lineTo(40 + (i % 3) * 90, y - 10); c.lineTo(80 + (i % 3) * 90, y - 10); c.fill(); dot(c, 60 + (i % 3) * 90, y - 92, 6, "#ffd23f"); }
       var by = top + ((this.dr > 0 ? this.cur + (1 - this.dr / 0.3) : this.cur) - this.cam) * this.fh; c.globalAlpha = this.fadeA(); dot(c, this.bx, by, 14, "#5d6570"); dot(c, this.bx - 4, by - 4, 5, "#9aa3ad"); c.globalAlpha = 1;

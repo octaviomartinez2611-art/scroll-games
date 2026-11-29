@@ -34,7 +34,7 @@
         if (cw.x < -60 || cw.x > this.W + 60) { this.cows.splice(i, 1); syn("honk", 0.2, 0.6); this.hurt(); if (this.state !== "play") return; } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#1e2a4a"; c.fillRect(0, 0, W, H); for (i = 0; i < 30; i++) c.fillRect((i * 97) % W, (i * 41) % (this.gy * 0.7), 2, 2); dot(c, W - 90, this.pt + 60, 24, "#fff6c9");
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "night", { gy: this.gy, pt: this.pt });
       c.fillStyle = "#2f6b3a"; c.fillRect(0, this.gy, W, H); for (var x = 0; x < W; x += 70) art(c, "pr_fence", x + 35, this.gy - 22, 70);
       if (this.holding) { c.fillStyle = "rgba(160,255,140,0.28)"; c.beginPath(); c.moveTo(this.ux - 18, this.uy + 20); c.lineTo(this.ux + 18, this.uy + 20); c.lineTo(this.ux + 60, this.gy + 10); c.lineTo(this.ux - 60, this.gy + 10); c.fill(); }
       for (i = 0; i < this.cows.length; i++) { var cw = this.cows[i], cy = this.gy - 24 - cw.up * (this.gy - this.uy - 60); c.save(); c.translate(cw.x, cy); c.rotate(cw.up * Math.sin(now / 150) * 0.5); c.scale(cw.d, 1); c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(0, 6, 30, 18, 0, 0, TAU); c.fill(); c.fillStyle = "#2b2d33"; dot(c, -8, 2, 7, "#2b2d33"); dot(c, 12, 10, 6, "#2b2d33"); c.fillStyle = "#2b2d33"; if (!cw.up) { var l = Math.sin(cw.ph * 8) * 3; c.fillRect(-20 + l, 18, 5, 14); c.fillRect(14 - l, 18, 5, 14); } c.restore(); art(c, "an_cow", cw.x + cw.d * 26, cy - 6, 34); }
@@ -122,7 +122,7 @@
       for (i = this.nt.length - 1; i >= 0; i--) { var n = this.nt[i]; n.y += 260 * k * dt; if (n.done) { this.nt.splice(i, 1); continue; } if (n.y > this.hy + 50) { this.nt.splice(i, 1); smp("error", 0.4); this.hurt(); if (this.state !== "play") return; } }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H, i; c.fillStyle = "#1c1430"; c.fillRect(0, 0, W, H); for (i = 0; i < 6; i++) { c.fillStyle = ["rgba(255,77,109,0.12)", "rgba(77,195,255,0.12)", "rgba(255,210,63,0.12)"][i % 3]; c.beginPath(); c.moveTo(W * (i / 5), 0); c.lineTo(W * (i / 5) - 80, H); c.lineTo(W * (i / 5) + 80, H); c.fill(); }
+      var c = this.ctx, W = this.W, H = this.H, i; SC(c, W, H, now / 1000, "neon", { gy: H * 0.7 }); for (i = 0; i < 6; i++) { c.fillStyle = ["rgba(255,77,109,0.12)", "rgba(77,195,255,0.12)", "rgba(255,210,63,0.12)"][i % 3]; c.beginPath(); c.moveTo(W * (i / 5), 0); c.lineTo(W * (i / 5) - 80, H); c.lineTo(W * (i / 5) + 80, H); c.fill(); }
       for (i = 0; i < 3; i++) { c.fillStyle = "rgba(255,255,255,0.05)"; c.fillRect(10 + i * this.lw + 4, 0, this.lw - 8, this.hy); }
       var DC = ["#ff4d6d", "#ffd23f", "#4dc3ff"];
       for (i = 0; i < 3; i++) { var x = this.lx(i), s = 1 + this.fl[i] * 1.5; c.fillStyle = "#5d6570"; c.fillRect(x - 3, this.hy + 30, 6, 80); c.save(); c.translate(x, this.hy); c.scale(s, s); if (i === 2) { c.fillStyle = "#ffd23f"; c.beginPath(); c.ellipse(0, 0, 40, 10, 0, 0, TAU); c.fill(); c.fillStyle = "#e0a800"; c.beginPath(); c.ellipse(0, 0, 10, 3, 0, 0, TAU); c.fill(); } else { c.fillStyle = DC[i]; c.fillRect(-38, 0, 76, 34); c.fillStyle = "#f4f4f4"; c.beginPath(); c.ellipse(0, 0, 38, 12, 0, 0, TAU); c.fill(); c.strokeStyle = "#aab3bf"; c.lineWidth = 3; c.stroke(); } c.restore(); c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 3; c.beginPath(); c.ellipse(x, this.hy, 44, 14, 0, 0, TAU); c.stroke(); }
@@ -169,7 +169,7 @@
       if (this.pos > 110) { this.done = 1; syn("cheer", 0.35); syn("thud", 0.6, 0.6); this.add(3); } if (this.pos < -110) { this.done = 1; syn("thud", 0.6, 0.6); this.hurt(); }
     },
     draw: function (now) {
-      var c = this.ctx, W = this.W, H = this.H; c.fillStyle = "#3a2a20"; c.fillRect(0, 0, W, H); for (var i = 0; i < 24; i++) dot(c, (i * 47) % W, this.pt + 40 + (i * 29) % 100, 10, "#4d3a2c");
+      var c = this.ctx, W = this.W, H = this.H; SC(c, W, H, now / 1000, "circus", { gy: H * 0.64, pt: this.pt });
       var cx = this.cx - 25, cy = H * 0.58; c.fillStyle = "#e9d9a8"; c.beginPath(); c.ellipse(cx, cy, 170, 70, 0, 0, TAU); c.fill(); c.strokeStyle = "#ffffff"; c.lineWidth = 6; c.beginPath(); c.ellipse(cx, cy, 150, 58, 0, 0, TAU); c.stroke();
       var mx = cx + this.pos * 0.9; var sq = this.sq > 0 ? 1.06 : 1;
       sumoMan(c, mx - 50, cy - 40, "#f2c49b", "#ff4d6d", 1, sq, now); sumoMan(c, mx + 50, cy - 40, "#d9a27a", "#3a78bf", -1, 1, now);
