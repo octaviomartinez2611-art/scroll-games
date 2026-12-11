@@ -3,8 +3,7 @@
 //   u/<usuario>              cuenta (salt + hash del PIN)
 //   s/<token>                sesión
 //   st/<usuario>             estado del jugador (algoritmo, likes, guardados, récords, foto)
-//   f/<usuario>/<amigo>      amistad (una clave por lado, solo se crea cuando el otro acepta)
-//   fq/<destino>/<origen>    pedido de amistad pendiente
+//   f/<usuario>/<amigo>      amistad (una clave por lado)
 //   m/<a~b>/<tiempo>-<rand>  un mensaje por clave (solo se agregan, nunca se reescriben)
 //   r/<tiempo>-<rand>        reporte de un mensaje
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
@@ -42,18 +41,9 @@ async function who(req, st) {
 // Aprendizaje colectivo (como "a los que les gusta esto también les gusta…"):
 // por cada jugador mira cuánto lo enganchó cada juego por vez que le apareció; con eso arma
 // pop = qué tan bueno es cada juego para todos, y nb = juegos que les gustan a las mismas personas.
-// El estado lo manda el jugador, así que no se le cree: cada número se limita a un rango razonable
-// (si no, una sola cuenta con valores gigantes, negativos o que no son números mueve el ranking de todos).
-const cl = (v, max) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
-export function cleanSt(s) {
-  s = s && typeof s === "object" ? s : {};
-  const n = cl(s.n, 1000);
-  return { n, t: cl(s.t, 3000), k: Math.min(cl(s.k, 1000), Math.max(n, 1)), r: cl(s.r, 200), nb: cl(s.nb, 200), rec: cl(s.rec, 200) };
-}
 function engOf(s, likes, saved, id) {
-  s = cleanSt(s);
-  const n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
-  const e = s.t / 40 + 0.8 * s.r + 1.2 * s.nb + 0.8 * s.rec - 1.5 * s.k + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
+  const n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
+  const e = Math.min(s.t || 0, 3000) / 40 + 0.8 * (s.r || 0) + 1.2 * (s.nb || 0) + 0.8 * (s.rec || 0) - 1.5 * (s.k || 0) + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
   return e / n;
 }
 export function computeTrends(states) {
@@ -64,7 +54,7 @@ export function computeTrends(states) {
     for (const id in L) lk[id] = (lk[id] || 0) + 1;
     for (const id in S) sv[id] = (sv[id] || 0) + 1;
     // Cuánto dura una partida normal de cada juego (para comparar justo: un cronómetro dura menos que un corredor).
-    for (const id in P.st) { const q = cleanSt(P.st[id]), n = Math.max(q.n, 1); if (q.t > 1) (secs[id] = secs[id] || []).push(q.t / n); }
+    for (const id in P.st) { const q = P.st[id] || {}, n = Math.max(q.n || 0, 1); if ((q.t || 0) > 1) (secs[id] = secs[id] || []).push(Math.min(q.t, 3000) / n); }
     for (const id in P.st) { const e = engOf(P.st[id] || {}, L, S, id); if (e === null) continue; sum[id] = (sum[id] || 0) + e; cnt[id] = (cnt[id] || 0) + 1; if (e > 0.8) mine.push([id, e]); }
     mine.sort((a, b) => b[1] - a[1]); liked.push(mine.slice(0, 40).map((x) => x[0]));
   }
@@ -87,9 +77,9 @@ export function computeGameStats(states, cat) {
     const L = P.likes || {}, S = P.saved || {};
     for (const id in P.st) {
       if (cat && !cat[id]) continue;
-      const s = cleanSt(P.st[id]), n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
+      const s = P.st[id] || {}, n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
       const g = G[id] || (G[id] = { id, name: (cat && cat[id]) || id, n: 0, k: 0, t: 0, p: 0, like: 0, save: 0, e: 0 });
-      g.n += n; g.k += Math.min(s.k, n); g.t += s.t; g.p++; if (L[id]) g.like++; if (S[id]) g.save++; g.e += engOf(s, L, S, id) || 0;
+      g.n += n; g.k += Math.min(s.k || 0, n); g.t += Math.min(s.t || 0, 3000); g.p++; if (L[id]) g.like++; if (S[id]) g.save++; g.e += engOf(s, L, S, id) || 0;
     }
   }
   const all = Object.values(G).filter((g) => g.n >= 3).map((g) => ({ id: g.id, name: g.name, n: g.n, p: g.p, skip: +(g.k / g.n).toFixed(2), sec: Math.round(g.t / g.n), like: g.like, save: g.save, e: +(g.e / g.p).toFixed(2) }));
@@ -98,12 +88,6 @@ export function computeGameStats(states, cat) {
   return { players, games: Object.keys(G).length, skipped, best };
 }
 async function isFriend(st, a, b) { return (await st.get("f/" + a + "/" + b)) !== null; }
-// Crea la amistad en los dos lados y borra los pedidos pendientes entre ambos (solo se llama cuando el otro aceptó).
-async function makeFriends(st, a, b) {
-  const t = Date.now();
-  await Promise.all([st.setJSON("f/" + a + "/" + b, { t }), st.setJSON("f/" + b + "/" + a, { t }), st.delete("fq/" + a + "/" + b), st.delete("fq/" + b + "/" + a)]);
-  return { status: "friends", msg: b + " ya es tu amigo." };
-}
 
 // Ahorro de datos: si lo que pide el teléfono no cambió, responde "igual que antes" (304) sin mandar nada.
 export default async (req) => {
@@ -187,41 +171,20 @@ async function handle(req) {
       await Promise.all(blobs.map(async (b) => { const n = b.key.slice(pre.length), s = await st.get("st/" + n, { type: "json" }); bests[n] = (s && s.best) || {}; if (s && s.wk && typeof s.wk.p === "number") weeks[n] = { k: String(s.wk.k || ""), p: s.wk.p }; }));
       return J({ bests, weeks });
     }
-    // Amistad con permiso: POST /friends manda un pedido (fq/<destino>/<origen>); la amistad (f/ en los dos lados)
-    // recién se crea cuando el otro acepta. Si el otro ya te había mandado un pedido, se acepta solo.
     if (path === "friends" && m === "POST") {
       const n = String(body.name || "").trim().replace(/^@/, "").toLowerCase();
       if (n === me) return J({ error: "No te podés agregar a vos mismo." }, 400);
       if (!NAME.test(n) || (await st.get("u/" + n)) === null) return J({ error: "No existe ningún usuario con ese nombre." }, 404);
-      if (await isFriend(st, me, n)) return J({ ok: true, name: n, status: "friends", msg: n + " ya es tu amigo." });
-      const { blobs: mine } = await st.list({ prefix: "f/" + me + "/" });
-      if (mine.length >= 60) return J({ error: "Llegaste al máximo de amigos." }, 400);
-      if ((await st.get("fq/" + me + "/" + n)) !== null) return J({ ok: true, name: n, ...(await makeFriends(st, me, n)) });
-      if ((await st.get("fq/" + n + "/" + me)) !== null) return J({ ok: true, name: n, status: "sent", msg: "Ya le mandaste un pedido a " + n + ". Falta que acepte." });
-      const { blobs: inbox } = await st.list({ prefix: "fq/" + n + "/" });
-      if (inbox.length >= 50) return J({ error: "Esa persona tiene demasiados pedidos pendientes." }, 400);
-      await st.setJSON("fq/" + n + "/" + me, { t: Date.now() });
-      return J({ ok: true, name: n, status: "sent", msg: "Le mandaste un pedido de amistad a " + n + ". Cuando lo acepte, son amigos." });
-    }
-    if (path === "friends/requests" && m === "GET") {
-      const pre = "fq/" + me + "/", { blobs } = await st.list({ prefix: pre });
-      return J({ requests: blobs.map((b) => b.key.slice(pre.length)) });
-    }
-    if (path === "friends/accept" && m === "POST") {
-      const n = String(body.name || "").trim().toLowerCase();
-      if (!NAME.test(n) || (await st.get("fq/" + me + "/" + n)) === null) return J({ error: "No hay ningún pedido de esa persona." }, 404);
       const { blobs } = await st.list({ prefix: "f/" + me + "/" });
       if (blobs.length >= 60) return J({ error: "Llegaste al máximo de amigos." }, 400);
-      return J({ ok: true, name: n, ...(await makeFriends(st, me, n)) });
-    }
-    if (path === "friends/reject" && m === "POST") {
-      const n = String(body.name || "").trim().toLowerCase();
-      if (NAME.test(n)) await st.delete("fq/" + me + "/" + n);
-      return J({ ok: true });
+      await st.setJSON("f/" + me + "/" + n, { t: Date.now() });
+      await st.setJSON("f/" + n + "/" + me, { t: Date.now() });
+      return J({ ok: true, name: n });
     }
     if (path === "friends" && m === "DELETE") {
       const n = String(body.name || "").toLowerCase();
-      if (NAME.test(n)) await Promise.all([st.delete("f/" + me + "/" + n), st.delete("f/" + n + "/" + me), st.delete("fq/" + me + "/" + n), st.delete("fq/" + n + "/" + me)]);
+      // se borran los dos lados: si no, el otro seguiría pudiendo escribirte (los mensajes viejos no se tocan)
+      if (NAME.test(n)) await Promise.all([st.delete("f/" + me + "/" + n), st.delete("f/" + n + "/" + me)]);
       return J({ ok: true });
     }
     if (path === "msgs" && m === "GET") {
