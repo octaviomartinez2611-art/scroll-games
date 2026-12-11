@@ -41,9 +41,18 @@ async function who(req, st) {
 // Aprendizaje colectivo (como "a los que les gusta esto también les gusta…"):
 // por cada jugador mira cuánto lo enganchó cada juego por vez que le apareció; con eso arma
 // pop = qué tan bueno es cada juego para todos, y nb = juegos que les gustan a las mismas personas.
+// El estado lo manda el jugador, así que no se le cree: cada número se limita a un rango razonable
+// (si no, una sola cuenta con valores gigantes, negativos o que no son números mueve el ranking de todos).
+const cl = (v, max) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
+export function cleanSt(s) {
+  s = s && typeof s === "object" ? s : {};
+  const n = cl(s.n, 1000);
+  return { n, t: cl(s.t, 3000), k: Math.min(cl(s.k, 1000), Math.max(n, 1)), r: cl(s.r, 200), nb: cl(s.nb, 200), rec: cl(s.rec, 200) };
+}
 function engOf(s, likes, saved, id) {
-  const n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
-  const e = Math.min(s.t || 0, 3000) / 40 + 0.8 * (s.r || 0) + 1.2 * (s.nb || 0) + 0.8 * (s.rec || 0) - 1.5 * (s.k || 0) + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
+  s = cleanSt(s);
+  const n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
+  const e = s.t / 40 + 0.8 * s.r + 1.2 * s.nb + 0.8 * s.rec - 1.5 * s.k + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
   return e / n;
 }
 export function computeTrends(states) {
@@ -54,7 +63,7 @@ export function computeTrends(states) {
     for (const id in L) lk[id] = (lk[id] || 0) + 1;
     for (const id in S) sv[id] = (sv[id] || 0) + 1;
     // Cuánto dura una partida normal de cada juego (para comparar justo: un cronómetro dura menos que un corredor).
-    for (const id in P.st) { const q = P.st[id] || {}, n = Math.max(q.n || 0, 1); if ((q.t || 0) > 1) (secs[id] = secs[id] || []).push(Math.min(q.t, 3000) / n); }
+    for (const id in P.st) { const q = cleanSt(P.st[id]), n = Math.max(q.n, 1); if (q.t > 1) (secs[id] = secs[id] || []).push(q.t / n); }
     for (const id in P.st) { const e = engOf(P.st[id] || {}, L, S, id); if (e === null) continue; sum[id] = (sum[id] || 0) + e; cnt[id] = (cnt[id] || 0) + 1; if (e > 0.8) mine.push([id, e]); }
     mine.sort((a, b) => b[1] - a[1]); liked.push(mine.slice(0, 40).map((x) => x[0]));
   }
@@ -77,9 +86,9 @@ export function computeGameStats(states, cat) {
     const L = P.likes || {}, S = P.saved || {};
     for (const id in P.st) {
       if (cat && !cat[id]) continue;
-      const s = P.st[id] || {}, n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
+      const s = cleanSt(P.st[id]), n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
       const g = G[id] || (G[id] = { id, name: (cat && cat[id]) || id, n: 0, k: 0, t: 0, p: 0, like: 0, save: 0, e: 0 });
-      g.n += n; g.k += Math.min(s.k || 0, n); g.t += Math.min(s.t || 0, 3000); g.p++; if (L[id]) g.like++; if (S[id]) g.save++; g.e += engOf(s, L, S, id) || 0;
+      g.n += n; g.k += Math.min(s.k, n); g.t += s.t; g.p++; if (L[id]) g.like++; if (S[id]) g.save++; g.e += engOf(s, L, S, id) || 0;
     }
   }
   const all = Object.values(G).filter((g) => g.n >= 3).map((g) => ({ id: g.id, name: g.name, n: g.n, p: g.p, skip: +(g.k / g.n).toFixed(2), sec: Math.round(g.t / g.n), like: g.like, save: g.save, e: +(g.e / g.p).toFixed(2) }));
