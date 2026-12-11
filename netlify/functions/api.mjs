@@ -22,6 +22,12 @@ const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
 const rid = () => Date.now().toString().padStart(14, "0") + "-" + randomBytes(3).toString("hex");
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
+// Límites por dirección (IP), no por nombre: así nadie puede bloquearle la cuenta a otro, y una sola IP no puede crear cuentas ni probar PINs sin fin.
+const WIN = 600000, REG_WIN = 3600000;
+const ipOf = (req) => createHash("sha1").update(req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?").digest("hex").slice(0, 16);
+async function hits(st, k, win) { const r = await st.get(k, { type: "json" }); return r && Date.now() - r.t < win ? r : null; }
+async function bump(st, k, win) { const r = await hits(st, k, win); await st.setJSON(k, { n: r ? r.n + 1 : 1, t: r ? r.t : Date.now() }); }
+
 async function newSession(st, u) { const t = randomBytes(24).toString("hex"); await st.setJSON("s/" + t, { u, t: Date.now() }); return t; }
 // La sesión también se guarda en una cookie de un año: así el navegador te recuerda aunque borre el almacenamiento de la página.
 const COOKIE = (t) => "sa=" + t + "; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax";
@@ -114,19 +120,25 @@ async function handle(req) {
       const name = String(body.name || "").trim().toLowerCase(), pin = String(body.pin || "");
       if (!NAME.test(name)) return J({ error: "El usuario tiene que tener de 3 a 16 caracteres: letras, números, punto o guion bajo." }, 400);
       if (!/^\d{4,6}$/.test(pin)) return J({ error: "El PIN tiene que ser de 4 a 6 números." }, 400);
+      const ip = ipOf(req), rk = "xr/" + ip, reg = await hits(st, rk, REG_WIN);
+      if (reg && reg.n >= 5) return J({ error: "Se crearon demasiadas cuentas desde esta conexión. Probá más tarde." }, 429);
       const salt = randomBytes(16).toString("hex");
       const { modified } = await st.setJSON("u/" + name, { name, salt, hash: hashPin(pin, salt), created: Date.now() }, { onlyIfNew: true });
       if (!modified) return J({ error: "Ese usuario ya existe. Probá otro." }, 409);
+      await bump(st, rk, REG_WIN);
       const tk = await newSession(st, name);
       return withCookie({ token: tk, name, state: null, admin: false }, tk);
     }
     if (path === "login" && m === "POST") {
       const name = String(body.name || "").trim().toLowerCase(), pin = String(body.pin || "");
-      const fk = "x/" + name, fail = NAME.test(name) ? await st.get(fk, { type: "json" }) : null;
-      if (fail && fail.n >= 8 && Date.now() - fail.t < 600000) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
+      // El bloqueo es por conexión: 8 fallos con el mismo usuario, o 30 fallos en total, bloquean solo a esa IP (10 min).
+      const ip = ipOf(req), fk = "x/" + ip + "/" + name, ik = "xi/" + ip;
+      const fail = NAME.test(name) ? await hits(st, fk, WIN) : null, ipFail = await hits(st, ik, WIN);
+      if ((fail && fail.n >= 8) || (ipFail && ipFail.n >= 30)) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
       const user = NAME.test(name) ? await st.get("u/" + name, { type: "json" }) : null;
       if (!user || !/^\d{4,6}$/.test(pin) || !same(hashPin(pin, user.salt), user.hash)) {
-        if (user) await st.setJSON(fk, { n: fail && Date.now() - fail.t < 600000 ? fail.n + 1 : 1, t: Date.now() });
+        await bump(st, ik, WIN);
+        if (user) await bump(st, fk, WIN);
         return J({ error: "Usuario o PIN incorrectos." }, 401);
       }
       if (fail) await st.delete(fk);
