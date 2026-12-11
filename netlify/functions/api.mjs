@@ -87,6 +87,12 @@ export function computeGameStats(states, cat) {
   const best = all.filter((g) => g.e > 0 && g.skip < 0.5).sort((a, b) => b.e - a.e || b.sec - a.sec).slice(0, 20);
   return { players, games: Object.keys(G).length, skipped, best };
 }
+// Los récords vienen del estado que mandó cada jugador (no es de fiar): solo pasan juegos con id válido y números finitos.
+export function cleanBest(b) {
+  const out = {};
+  if (b && typeof b === "object" && !Array.isArray(b)) for (const id in b) if (/^[a-z0-9_]{1,24}$/.test(id) && typeof b[id] === "number" && Number.isFinite(b[id])) out[id] = b[id];
+  return out;
+}
 async function isFriend(st, a, b) { return (await st.get("f/" + a + "/" + b)) !== null; }
 
 // Ahorro de datos: si lo que pide el teléfono no cambió, responde "igual que antes" (304) sin mandar nada.
@@ -168,7 +174,7 @@ async function handle(req) {
     }
     if (path === "bests" && m === "GET") {
       const pre = "f/" + me + "/", { blobs } = await st.list({ prefix: pre }), bests = {}, weeks = {};
-      await Promise.all(blobs.map(async (b) => { const n = b.key.slice(pre.length), s = await st.get("st/" + n, { type: "json" }); bests[n] = (s && s.best) || {}; if (s && s.wk && typeof s.wk.p === "number") weeks[n] = { k: String(s.wk.k || ""), p: s.wk.p }; }));
+      await Promise.all(blobs.map(async (b) => { const n = b.key.slice(pre.length), s = await st.get("st/" + n, { type: "json" }); bests[n] = cleanBest(s && s.best); if (s && s.wk && typeof s.wk.p === "number") weeks[n] = { k: String(s.wk.k || ""), p: s.wk.p }; }));
       return J({ bests, weeks });
     }
     if (path === "friends" && m === "POST") {

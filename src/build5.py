@@ -296,7 +296,7 @@ rep('.best { font: 700 11px/1 var(--body);','.score.hot { color: var(--gold); }\
 # ranking en la hoja de ayuda
 rep('$("shT").textContent = sl.cfg.name; $("shP").textContent = sl.cfg.how;','''$("shT").textContent = sl.cfg.name; $("shP").textContent = sl.cfg.how;
     var rk = $("shRank"), ra = rankFor(sl.cfg.id); rk.innerHTML = "";
-    if (ra.length > 1) ra.slice(0, 6).forEach(function (r, i) { var d = document.createElement("div"); d.className = "rk" + (r.me ? " me" : ""); d.innerHTML = "<span>" + (i + 1) + "º " + esc(r.name) + "</span><b>" + r.best + "</b>"; rk.appendChild(d); });''')
+    if (ra.length > 1) ra.slice(0, 6).forEach(function (r, i) { var d = document.createElement("div"); d.className = "rk" + (r.me ? " me" : ""); d.innerHTML = "<span>" + (i + 1) + "º " + esc(r.name) + "</span><b>" + (+r.best || 0) + "</b>"; rk.appendChild(d); });''')
 import re
 m=re.search(r'<p id="shP"[^>]*></p>',s); assert m
 s=s.replace(m.group(0),m.group(0)+'<div id="shRank" class="rank"></div>',1)
