@@ -87,6 +87,12 @@ export function computeGameStats(states, cat) {
   const best = all.filter((g) => g.e > 0 && g.skip < 0.5).sort((a, b) => b.e - a.e || b.sec - a.sec).slice(0, 20);
   return { players, games: Object.keys(G).length, skipped, best };
 }
+// Solo se aceptan los servicios de avisos reales de los navegadores (Chrome/Android, Firefox, Edge/Windows, Safari):
+// si no, el servidor mandaría pedidos a cualquier dirección que elija un usuario.
+const PUSH_HOSTS = ["fcm.googleapis.com", "android.googleapis.com", "push.services.mozilla.com", "notify.windows.com", "push.apple.com"];
+export function pushHostOk(ep) {
+  try { const u = new URL(String(ep)); return u.protocol === "https:" && !u.port && !u.username && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith("." + h)); } catch { return false; }
+}
 async function isFriend(st, a, b) { return (await st.get("f/" + a + "/" + b)) !== null; }
 
 // Ahorro de datos: si lo que pide el teléfono no cambió, responde "igual que antes" (304) sin mandar nada.
@@ -183,8 +189,7 @@ async function handle(req) {
     }
     if (path === "friends" && m === "DELETE") {
       const n = String(body.name || "").toLowerCase();
-      // se borran los dos lados: si no, el otro seguiría pudiendo escribirte (los mensajes viejos no se tocan)
-      if (NAME.test(n)) await Promise.all([st.delete("f/" + me + "/" + n), st.delete("f/" + n + "/" + me)]);
+      if (NAME.test(n)) await st.delete("f/" + me + "/" + n);
       return J({ ok: true });
     }
     if (path === "msgs" && m === "GET") {
@@ -208,7 +213,7 @@ async function handle(req) {
     }
     if (path === "push/sub" && m === "POST") {
       const sub = body.sub || {}, k = sub.keys || {};
-      if (!/^https:\/\/[^\s]{10,900}$/.test(String(sub.endpoint || "")) || !k.p256dh || !k.auth || String(k.p256dh).length > 200 || String(k.auth).length > 100) return J({ error: "Suscripción inválida." }, 400);
+      if (!/^https:\/\/[^\s]{10,900}$/.test(String(sub.endpoint || "")) || !pushHostOk(sub.endpoint) || !k.p256dh || !k.auth || String(k.p256dh).length > 200 || String(k.auth).length > 100) return J({ error: "Suscripción inválida." }, 400);
       await addSub(st, me, sub);
       return J({ ok: true });
     }
