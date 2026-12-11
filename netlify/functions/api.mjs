@@ -228,7 +228,14 @@ async function handle(req) {
     }
     if (path === "admin" && m === "POST") {
       const code = Netlify.env.get("ADMIN_CODE");
-      if (!code || !same(String(body.code || ""), code)) return J({ error: "Código incorrecto." }, 403);
+      // Tope de intentos (igual que el login): 5 códigos fallidos cada 10 minutos por cuenta.
+      const ak = "xa/" + me, af = await st.get(ak, { type: "json" }), recent = af && Date.now() - af.t < 600000;
+      if (recent && af.n >= 5) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
+      if (!code || !same(String(body.code || ""), code)) {
+        await st.setJSON(ak, { n: recent ? af.n + 1 : 1, t: Date.now() });
+        return J({ error: "Código incorrecto." }, 403);
+      }
+      if (af) await st.delete(ak);
       const user = await st.get("u/" + me, { type: "json" });
       user.admin = true; await st.setJSON("u/" + me, user);
       return J({ ok: true });
