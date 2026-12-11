@@ -145,7 +145,7 @@ s=s[:i]+r'''  /* ---------- servidor: cuenta, amigos y mensajes ---------- */
   }
   $("addForm").addEventListener("submit", function (e) {
     e.preventDefault(); var n = $("addIn").value.trim().replace(/^@/, ""), er = $("addErr"); if (!n) return;
-    api("friends", { method: "POST", body: { name: n } }).then(function (d) { $("addIn").value = ""; er.textContent = d.name + " ya es tu amigo."; loadFriends(); }).catch(function (x) { er.textContent = x.message; });
+    api("friends", { method: "POST", body: { name: n } }).then(function (d) { $("addIn").value = ""; er.textContent = d.msg || (d.name + " ya es tu amigo."); loadFriends(); }).catch(function (x) { er.textContent = x.message; });
   });
   function sendGame(name, gid) { api("msgs", { method: "POST", body: { to: name, game: gid } }).then(function (d) { (MS[name] = MS[name] || []).push(d.msg); if (view === "chat" && chatWith === name) renderChat(); loadFriends(); }).catch(function () {}); }
   function loadMsgs() {

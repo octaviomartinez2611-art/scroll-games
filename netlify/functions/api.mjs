@@ -3,7 +3,8 @@
 //   u/<usuario>              cuenta (salt + hash del PIN)
 //   s/<token>                sesión
 //   st/<usuario>             estado del jugador (algoritmo, likes, guardados, récords, foto)
-//   f/<usuario>/<amigo>      amistad (una clave por lado)
+//   f/<usuario>/<amigo>      amistad (una clave por lado, solo se crea cuando el otro acepta)
+//   fq/<destino>/<origen>    pedido de amistad pendiente
 //   m/<a~b>/<tiempo>-<rand>  un mensaje por clave (solo se agregan, nunca se reescriben)
 //   r/<tiempo>-<rand>        reporte de un mensaje
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
@@ -97,6 +98,12 @@ export function computeGameStats(states, cat) {
   return { players, games: Object.keys(G).length, skipped, best };
 }
 async function isFriend(st, a, b) { return (await st.get("f/" + a + "/" + b)) !== null; }
+// Crea la amistad en los dos lados y borra los pedidos pendientes entre ambos (solo se llama cuando el otro aceptó).
+async function makeFriends(st, a, b) {
+  const t = Date.now();
+  await Promise.all([st.setJSON("f/" + a + "/" + b, { t }), st.setJSON("f/" + b + "/" + a, { t }), st.delete("fq/" + a + "/" + b), st.delete("fq/" + b + "/" + a)]);
+  return { status: "friends", msg: b + " ya es tu amigo." };
+}
 
 // Ahorro de datos: si lo que pide el teléfono no cambió, responde "igual que antes" (304) sin mandar nada.
 export default async (req) => {
@@ -180,19 +187,41 @@ async function handle(req) {
       await Promise.all(blobs.map(async (b) => { const n = b.key.slice(pre.length), s = await st.get("st/" + n, { type: "json" }); bests[n] = (s && s.best) || {}; if (s && s.wk && typeof s.wk.p === "number") weeks[n] = { k: String(s.wk.k || ""), p: s.wk.p }; }));
       return J({ bests, weeks });
     }
+    // Amistad con permiso: POST /friends manda un pedido (fq/<destino>/<origen>); la amistad (f/ en los dos lados)
+    // recién se crea cuando el otro acepta. Si el otro ya te había mandado un pedido, se acepta solo.
     if (path === "friends" && m === "POST") {
       const n = String(body.name || "").trim().replace(/^@/, "").toLowerCase();
       if (n === me) return J({ error: "No te podés agregar a vos mismo." }, 400);
       if (!NAME.test(n) || (await st.get("u/" + n)) === null) return J({ error: "No existe ningún usuario con ese nombre." }, 404);
+      if (await isFriend(st, me, n)) return J({ ok: true, name: n, status: "friends", msg: n + " ya es tu amigo." });
+      const { blobs: mine } = await st.list({ prefix: "f/" + me + "/" });
+      if (mine.length >= 60) return J({ error: "Llegaste al máximo de amigos." }, 400);
+      if ((await st.get("fq/" + me + "/" + n)) !== null) return J({ ok: true, name: n, ...(await makeFriends(st, me, n)) });
+      if ((await st.get("fq/" + n + "/" + me)) !== null) return J({ ok: true, name: n, status: "sent", msg: "Ya le mandaste un pedido a " + n + ". Falta que acepte." });
+      const { blobs: inbox } = await st.list({ prefix: "fq/" + n + "/" });
+      if (inbox.length >= 50) return J({ error: "Esa persona tiene demasiados pedidos pendientes." }, 400);
+      await st.setJSON("fq/" + n + "/" + me, { t: Date.now() });
+      return J({ ok: true, name: n, status: "sent", msg: "Le mandaste un pedido de amistad a " + n + ". Cuando lo acepte, son amigos." });
+    }
+    if (path === "friends/requests" && m === "GET") {
+      const pre = "fq/" + me + "/", { blobs } = await st.list({ prefix: pre });
+      return J({ requests: blobs.map((b) => b.key.slice(pre.length)) });
+    }
+    if (path === "friends/accept" && m === "POST") {
+      const n = String(body.name || "").trim().toLowerCase();
+      if (!NAME.test(n) || (await st.get("fq/" + me + "/" + n)) === null) return J({ error: "No hay ningún pedido de esa persona." }, 404);
       const { blobs } = await st.list({ prefix: "f/" + me + "/" });
       if (blobs.length >= 60) return J({ error: "Llegaste al máximo de amigos." }, 400);
-      await st.setJSON("f/" + me + "/" + n, { t: Date.now() });
-      await st.setJSON("f/" + n + "/" + me, { t: Date.now() });
-      return J({ ok: true, name: n });
+      return J({ ok: true, name: n, ...(await makeFriends(st, me, n)) });
+    }
+    if (path === "friends/reject" && m === "POST") {
+      const n = String(body.name || "").trim().toLowerCase();
+      if (NAME.test(n)) await st.delete("fq/" + me + "/" + n);
+      return J({ ok: true });
     }
     if (path === "friends" && m === "DELETE") {
       const n = String(body.name || "").toLowerCase();
-      if (NAME.test(n)) await st.delete("f/" + me + "/" + n);
+      if (NAME.test(n)) await Promise.all([st.delete("f/" + me + "/" + n), st.delete("f/" + n + "/" + me), st.delete("fq/" + me + "/" + n), st.delete("fq/" + n + "/" + me)]);
       return J({ ok: true });
     }
     if (path === "msgs" && m === "GET") {
