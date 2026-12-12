@@ -123,7 +123,7 @@ async function handle(req) {
   const st = store(), url = new URL(req.url), path = url.pathname.replace(/^\/api\//, ""), m = req.method;
   let body = {};
   // el estado puede venir comprimido (gzip) para gastar menos datos
-  if (m !== "GET") { try { const b = Buffer.from(await req.arrayBuffer()); body = JSON.parse(b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b).toString("utf8") : b.toString("utf8")); } catch { body = {}; } }
+  if (m !== "GET") { try { const b = Buffer.from(await req.arrayBuffer()); body = JSON.parse(b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b, { maxOutputLength: 1000000 }).toString("utf8") : b.toString("utf8")); } catch { body = {}; } }
   try {
     if (path === "register" && m === "POST") {
       const ip = ipOf(req), rk = "xr/" + ip;
