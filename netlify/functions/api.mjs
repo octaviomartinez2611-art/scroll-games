@@ -167,6 +167,9 @@ async function handle(req) {
       const { modified } = await st.setJSON("agg/lock", { at: Date.now() }, { onlyIfNew: true });
       if (!modified) return fallback();
       try {
+        // Otro pedido pudo terminar de recalcular justo antes de que tomáramos el candado: se vuelve a mirar el caché.
+        const c2 = await st.get("agg/trends", { type: "json" }).catch(() => null);
+        if (c2 && Date.now() - c2.at < 10 * 60 * 1000) return J(c2.data);
         const { blobs } = await st.list({ prefix: "st/" });
         const states = [];
         const keys = blobs.slice(0, 1000).map((b) => b.key);
