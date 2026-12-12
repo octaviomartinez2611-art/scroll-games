@@ -138,11 +138,24 @@ async function handle(req) {
     if (path === "trends" && m === "GET") {
       const c = await st.get("agg/trends", { type: "json" });
       if (c && Date.now() - c.at < 10 * 60 * 1000) return J(c.data);
-      const { blobs } = await st.list({ prefix: "st/" });
-      const states = await Promise.all(blobs.map((b) => st.get(b.key, { type: "json" }).catch(() => null)));
-      const data = computeTrends(states);
-      await st.setJSON("agg/trends", { at: Date.now(), data });
-      return J(data);
+      // Sin sesión solo se devuelve lo guardado (aunque esté viejo): recalcular lee a todos los usuarios.
+      const fallback = () => J(c ? c.data : computeTrends([]));
+      if (!(await who(req, st))) return fallback();
+      // Candado: si ya hay alguien recalculando (últimos 2 minutos), no se repite el trabajo.
+      const lk = await st.get("agg/lock", { type: "json" }).catch(() => null);
+      if (lk && Date.now() - lk.at < 2 * 60 * 1000) return fallback();
+      if (lk) await st.delete("agg/lock").catch(() => {});
+      const { modified } = await st.setJSON("agg/lock", { at: Date.now() }, { onlyIfNew: true });
+      if (!modified) return fallback();
+      try {
+        const { blobs } = await st.list({ prefix: "st/" });
+        const states = [];
+        const keys = blobs.slice(0, 1000).map((b) => b.key);
+        for (let i = 0; i < keys.length; i += 20) states.push(...(await Promise.all(keys.slice(i, i + 20).map((k) => st.get(k, { type: "json" }).catch(() => null)))));
+        const data = computeTrends(states);
+        await st.setJSON("agg/trends", { at: Date.now(), data });
+        return J(data);
+      } finally { await st.delete("agg/lock").catch(() => {}); }
     }
     if (path === "push/key" && m === "GET") return J({ key: (await vapid(st)).publicKey });
     const me = await who(req, st);
