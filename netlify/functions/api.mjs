@@ -292,6 +292,14 @@ async function handle(req) {
       if (!NAME.test(n) || !k.startsWith("m/" + conv(me, n) + "/")) return J({ error: "Reporte inválido." }, 400);
       const msg = await st.get(k, { type: "json" });
       if (!msg) return J({ error: "Ese mensaje ya no existe." }, 404);
+      // Un mismo mensaje se reporta una sola vez por persona, y cada persona puede mandar hasta 20 reportes por día:
+      // si no, se podía tapar con basura el panel del administrador (que muestra solo los últimos 100).
+      const dk = "rd/" + me + "/" + createHash("sha1").update(k).digest("hex");
+      if ((await st.get(dk)) !== null) return J({ ok: true });
+      const rl = "xrp/" + me;
+      if (await over(st, rl, 20, 86400000)) return J({ error: "Mandaste muchos reportes hoy. Probá mañana." }, 429);
+      await st.setJSON(dk, { t: Date.now() });
+      await bump(st, rl, 86400000);
       await st.setJSON("r/" + rid(), { by: me, k, msg, t: Date.now() });
       return J({ ok: true });
     }
