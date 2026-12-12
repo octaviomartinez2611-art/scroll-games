@@ -29,9 +29,22 @@ const ipOf = (req) => (req.headers.get("x-nf-client-connection-ip") || (req.head
 const WIN = 600000, REG_WIN = 3600000, LOGIN_IP_MAX = 40, REG_IP_MAX = 20;
 const over = async (st, k, max, win) => { const f = await st.get(k, { type: "json" }); return !!f && f.n >= max && Date.now() - f.t < win; };
 const bump = async (st, k, win) => { const f = await st.get(k, { type: "json" }), live = f && Date.now() - f.t < win; await st.setJSON(k, { n: live ? f.n + 1 : 1, t: live ? f.t : Date.now() }); };
-async function newSession(st, u) { const t = randomBytes(24).toString("hex"); await st.setJSON("s/" + t, { u, t: Date.now() }); return t; }
-// La sesión también se guarda en una cookie de un año: así el navegador te recuerda aunque borre el almacenamiento de la página.
-const COOKIE = (t) => "sa=" + t + "; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax";
+// Las sesiones duran 30 días desde que se crean; pasado ese tiempo hay que volver a entrar con el PIN.
+const SESSION_MS = 30 * 24 * 3600 * 1000;
+// Barrido de sesiones vencidas (como mucho una vez por día, al entrar alguien) para que no se acumulen en el almacenamiento.
+async function sweepSessions(st) {
+  const g = await st.get("cfg/sweep", { type: "json" });
+  if (g && Date.now() - g.t < 24 * 3600 * 1000) return;
+  await st.setJSON("cfg/sweep", { t: Date.now() });
+  const { blobs } = await st.list({ prefix: "s/" }), keys = blobs.slice(0, 2000).map((b) => b.key);
+  for (let i = 0; i < keys.length; i += 20) await Promise.all(keys.slice(i, i + 20).map(async (k) => {
+    const s = await st.get(k, { type: "json" }).catch(() => null);
+    if (!s || !(Date.now() - s.t < SESSION_MS)) await st.delete(k).catch(() => {});
+  }));
+}
+async function newSession(st, u) { await sweepSessions(st).catch(() => {}); const t = randomBytes(24).toString("hex"); await st.setJSON("s/" + t, { u, t: Date.now() }); return t; }
+// La sesión también se guarda en una cookie (misma duración que en el servidor): así el navegador te recuerda aunque borre el almacenamiento de la página.
+const COOKIE = (t) => "sa=" + t + "; Path=/; Max-Age=" + SESSION_MS / 1000 + "; HttpOnly; Secure; SameSite=Lax";
 function tokenOf(req) {
   const h = req.headers.get("x-token");
   if (h) return h;
@@ -43,7 +56,9 @@ async function who(req, st) {
   const t = tokenOf(req);
   if (!/^[a-f0-9]{48}$/.test(t)) return null;
   const s = await st.get("s/" + t, { type: "json" });
-  return s ? s.u : null;
+  if (!s) return null;
+  if (!(Date.now() - s.t < SESSION_MS)) { await st.delete("s/" + t).catch(() => {}); return null; }
+  return s.u;
 }
 // Aprendizaje colectivo (como "a los que les gusta esto también les gusta…"):
 // por cada jugador mira cuánto lo enganchó cada juego por vez que le apareció; con eso arma
