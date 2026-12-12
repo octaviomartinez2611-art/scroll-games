@@ -23,6 +23,12 @@ const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
 const rid = () => Date.now().toString().padStart(14, "0") + "-" + randomBytes(3).toString("hex");
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
+// Límites por IP (no solo por usuario): así nadie puede bloquearle la cuenta a otro desde otra conexión,
+// ni crear cuentas o probar PINs sin freno. Los topes son holgados porque varios compañeros pueden compartir IP (escuela).
+const ipOf = (req) => (req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim().replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
+const WIN = 600000, REG_WIN = 3600000, LOGIN_IP_MAX = 40, REG_IP_MAX = 20;
+const over = async (st, k, max, win) => { const f = await st.get(k, { type: "json" }); return !!f && f.n >= max && Date.now() - f.t < win; };
+const bump = async (st, k, win) => { const f = await st.get(k, { type: "json" }), live = f && Date.now() - f.t < win; await st.setJSON(k, { n: live ? f.n + 1 : 1, t: live ? f.t : Date.now() }); };
 async function newSession(st, u) { const t = randomBytes(24).toString("hex"); await st.setJSON("s/" + t, { u, t: Date.now() }); return t; }
 // La sesión también se guarda en una cookie de un año: así el navegador te recuerda aunque borre el almacenamiento de la página.
 const COOKIE = (t) => "sa=" + t + "; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax";
@@ -112,25 +118,30 @@ async function handle(req) {
   if (m !== "GET") { try { const b = Buffer.from(await req.arrayBuffer()); body = JSON.parse(b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b).toString("utf8") : b.toString("utf8")); } catch { body = {}; } }
   try {
     if (path === "register" && m === "POST") {
+      const ip = ipOf(req), rk = "xr/" + ip;
+      if (await over(st, rk, REG_IP_MAX, REG_WIN)) return J({ error: "Se crearon muchas cuentas desde esta conexión. Probá más tarde." }, 429);
       const name = String(body.name || "").trim().toLowerCase(), pin = String(body.pin || "");
       if (!NAME.test(name)) return J({ error: "El usuario tiene que tener de 3 a 16 caracteres: letras, números, punto o guion bajo." }, 400);
       if (!/^\d{4,6}$/.test(pin)) return J({ error: "El PIN tiene que ser de 4 a 6 números." }, 400);
       const salt = randomBytes(16).toString("hex");
       const { modified } = await st.setJSON("u/" + name, { name, salt, hash: hashPin(pin, salt), created: Date.now() }, { onlyIfNew: true });
       if (!modified) return J({ error: "Ese usuario ya existe. Probá otro." }, 409);
+      await bump(st, rk, REG_WIN);
       const tk = await newSession(st, name);
       return withCookie({ token: tk, name, state: null, admin: false }, tk);
     }
     if (path === "login" && m === "POST") {
       const name = String(body.name || "").trim().toLowerCase(), pin = String(body.pin || "");
-      const fk = "x/" + name, fail = NAME.test(name) ? await st.get(fk, { type: "json" }) : null;
-      if (fail && fail.n >= 8 && Date.now() - fail.t < 600000) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
+      // El bloqueo es por usuario + IP (queda bloqueado quien falla, no la víctima) y además hay un tope de fallos por IP.
+      const ip = ipOf(req), fk = "x/" + ip + "/" + name, ik = "xi/" + ip;
+      if ((NAME.test(name) && await over(st, fk, 8, WIN)) || await over(st, ik, LOGIN_IP_MAX, WIN)) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
       const user = NAME.test(name) ? await st.get("u/" + name, { type: "json" }) : null;
       if (!user || !/^\d{4,6}$/.test(pin) || !same(hashPin(pin, user.salt), user.hash)) {
-        if (user) await st.setJSON(fk, { n: fail && Date.now() - fail.t < 600000 ? fail.n + 1 : 1, t: Date.now() });
+        await bump(st, ik, WIN);
+        if (user) await bump(st, fk, WIN);
         return J({ error: "Usuario o PIN incorrectos." }, 401);
       }
-      if (fail) await st.delete(fk);
+      await st.delete(fk);
       const tk = await newSession(st, name);
       return withCookie({ token: tk, name, state: await st.get("st/" + name, { type: "json" }), admin: !!user.admin }, tk);
     }
