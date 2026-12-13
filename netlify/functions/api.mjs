@@ -6,7 +6,7 @@
 //   f/<usuario>/<amigo>      amistad (una clave por lado, solo se crea cuando el otro acepta)
 //   fr/<destino>/<origen>    pedido de amistad pendiente
 //   m/<a~b>/<tiempo>-<rand>  un mensaje por clave (solo se agregan, nunca se reescriben)
-//   lm/<a~b>                 el último mensaje de cada charla (se reescribe al enviar, para no listar todos los mensajes)
+//   lm/<a~b>                 el último mensaje de cada charla (se reescribe al enviar; al abrir la lista se verifica contra los mensajes reales y se corrige solo)
 //   r/<tiempo>-<rand>        reporte de un mensaje
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
 //   p/<usuario>              teléfonos suscriptos a avisos · pr/<usuario> último aviso del algoritmo · cfg/vapid clave de avisos
@@ -125,6 +125,27 @@ export function pushHostOk(ep) {
   try { const u = new URL(String(ep)); return u.protocol === "https:" && !u.port && !u.username && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith("." + h)); } catch { return false; }
 }
 async function isFriend(st, a, b) { return (await st.get("f/" + a + "/" + b)) !== null; }
+// Resumen del último mensaje de una charla, con auto-reparación: la copia guardada (lm/)
+// se verifica siempre contra los mensajes reales (una sola lista de claves, sin releer
+// cada mensaje). Si está vieja o apunta a un mensaje borrado, se corrige sola al abrir la
+// lista de amigos, así el puntito de "te escribieron" no queda apagado para siempre.
+export async function lastOfChat(st, me, n) {
+  const c = conv(me, n), ck = "lm/" + c;
+  const { blobs: ms } = await st.list({ prefix: "m/" + c + "/" }).catch(() => ({ blobs: [] }));
+  const keys = ms.map((x) => x.key).sort(), lastKey = keys[keys.length - 1] || "";
+  const lm = await st.get(ck, { type: "json" }).catch(() => null);
+  let last = lm && lm.k === lastKey ? lm : null;
+  if (!last) {
+    const v = lastKey ? await st.get(lastKey, { type: "json" }).catch(() => null) : null;
+    if (v) {
+      last = { k: lastKey, ...v };
+      await st.setJSON(ck, last).catch(() => {});
+    } else if (lm) {
+      await st.delete(ck).catch(() => {}); // copia huérfana: el mensaje ya no existe o no hay mensajes
+    }
+  }
+  return { lastKey, last };
+}
 
 // Ahorro de datos: si lo que pide el teléfono no cambió, responde "igual que antes" (304) sin mandar nada.
 export default async (req) => {
@@ -218,17 +239,9 @@ async function handle(req) {
     if (path === "friends" && m === "GET") {
       const pre = "f/" + me + "/", { blobs } = await st.list({ prefix: pre });
       const friends = await Promise.all(blobs.map(async (b) => {
-        const n = b.key.slice(pre.length), ck = "lm/" + conv(me, n);
-        // Se lee el último mensaje guardado aparte (una clave por charla). Si no existe todavía
-        // (charla vieja anterior a este cambio), se busca como antes: lista los mensajes y toma el último.
-        const last = await st.get(ck, { type: "json" }).catch(() => null);
-        if (last) return { name: n, lastKey: last.k, last };
-        const { blobs: ms } = await st.list({ prefix: "m/" + conv(me, n) + "/" });
-        const keys = ms.map((x) => x.key).sort(), lastKey = keys[keys.length - 1] || "";
-        const last2 = lastKey ? await st.get(lastKey, { type: "json" }) : null;
-        // Se guarda para que la próxima vez no haga falta listar los mensajes de esta charla.
-        if (last2) await st.setJSON(ck, { k: lastKey, ...last2 }).catch(() => {});
-        return { name: n, lastKey, last: last2 };
+        const n = b.key.slice(pre.length);
+        const { lastKey, last } = await lastOfChat(st, me, n);
+        return { name: n, lastKey, last };
       }));
       friends.sort((a, b) => (b.lastKey > a.lastKey ? 1 : -1));
       return J({ friends });
