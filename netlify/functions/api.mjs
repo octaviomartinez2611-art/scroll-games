@@ -22,6 +22,19 @@ const store = () => getStore({ name: "arcade", consistency: "strong" });
 const hashPin = (pin, salt) => scryptSync(pin, salt, 32).toString("hex");
 const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
 const rid = () => Date.now().toString().padStart(14, "0") + "-" + randomBytes(3).toString("hex");
+// La copia "lm/<charla>" (el último mensaje, para la lista de amigos) nunca se pisa a ciegas: se escribe solo
+// si su clave es más grande que la guardada. Las claves de mensaje empiezan con el tiempo en 14 dígitos, así
+// que clave más grande = mensaje más nuevo. Sin esto, dos mensajes casi simultáneos ganan por último escrito
+// y puede quedar anotado el viejo como último (y la lista muestra eso hasta que alguien vuelva a escribir).
+// `reemplazarSi` permite pisar la copia cuando apunta a un mensaje que se borró, siempre que siga siendo ése.
+const setLast = async (st, ck, val, reemplazarSi = "") => {
+  const cur = await st.get(ck, { type: "json" }).catch(() => null);
+  if (cur && String(cur.k) !== String(reemplazarSi) && String(cur.k) >= String(val.k)) return cur;
+  // La copia es solo una comodidad (se reconstruye sola desde los mensajes), así que un fallo escribiéndola
+  // no puede tirar abajo el envío ni la lista de amigos.
+  await st.setJSON(ck, val).catch(() => {});
+  return val;
+};
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 // Límites por IP (no solo por usuario): así nadie puede bloquearle la cuenta a otro desde otra conexión,
@@ -226,8 +239,12 @@ async function handle(req) {
         const { blobs: ms } = await st.list({ prefix: "m/" + conv(me, n) + "/" });
         const keys = ms.map((x) => x.key).sort(), lastKey = keys[keys.length - 1] || "";
         const last2 = lastKey ? await st.get(lastKey, { type: "json" }) : null;
-        // Se guarda para que la próxima vez no haga falta listar los mensajes de esta charla.
-        if (last2) await st.setJSON(ck, { k: lastKey, ...last2 }).catch(() => {});
+        // Se guarda para que la próxima vez no haga falta listar los mensajes de esta charla, pero solo si
+        // no apareció entre tanto una copia más nueva (alguien pudo escribir justo ahora).
+        if (last2) {
+          const cur = await setLast(st, ck, { k: lastKey, ...last2 });
+          return { name: n, lastKey: cur.k, last: cur };
+        }
         return { name: n, lastKey, last: last2 };
       }));
       friends.sort((a, b) => (b.lastKey > a.lastKey ? 1 : -1));
@@ -302,7 +319,7 @@ async function handle(req) {
       else { const text = String(body.text || "").trim().slice(0, 300); if (!text) return J({ error: "Mensaje vacío." }, 400); msg.text = text; }
       const k = "m/" + conv(me, n) + "/" + rid();
       await st.setJSON(k, msg);
-      await st.setJSON("lm/" + conv(me, n), { k, ...msg });
+      await setLast(st, "lm/" + conv(me, n), { k, ...msg });
       try { await pushTo(st, n, { title: me, body: msg.game ? "Te mandó un juego: " + (CAT[msg.game] || "jugalo") : msg.text, chat: me, tag: "chat-" + me }); } catch (e) { console.error("push", e); }
       return J({ msg: { k, ...msg } });
     }
@@ -380,7 +397,9 @@ async function handle(req) {
         if (lm && lm.k === rep.k) {
           const { blobs: ms } = await st.list({ prefix: "m/" + cv + "/" }), keys = ms.map((x) => x.key).sort(), lk = keys[keys.length - 1];
           const v = lk ? await st.get(lk, { type: "json" }) : null;
-          if (v) await st.setJSON(ck, { k: lk, ...v }); else await st.delete(ck);
+          // Acá sí se pisa la copia (apunta al mensaje que acabamos de borrar), pero solo si nadie escribió
+          // un mensaje nuevo entre tanto; si escribió, su clave es más grande y gana.
+          if (v) await setLast(st, ck, { k: lk, ...v }, rep.k); else await st.delete(ck);
         }
       }
       await st.delete(r);
