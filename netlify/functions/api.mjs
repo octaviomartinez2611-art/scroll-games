@@ -176,12 +176,13 @@ async function handle(req) {
       // Sin sesión solo se devuelve lo guardado (aunque esté viejo): recalcular lee a todos los usuarios.
       const fallback = () => J(c ? c.data : computeTrends([]));
       if (!(await who(req, st))) return fallback();
-      // Candado: si ya hay alguien recalculando (últimos 2 minutos), no se repite el trabajo.
-      const lk = await st.get("agg/lock", { type: "json" }).catch(() => null);
-      if (lk && Date.now() - lk.at < 2 * 60 * 1000) return fallback();
-      if (lk) await st.delete("agg/lock").catch(() => {});
-      const { modified } = await st.setJSON("agg/lock", { at: Date.now() }, { onlyIfNew: true });
+      // Candado atómico: una sola clave por ventana de 10 minutos, que se crea solo si no existe.
+      // Así se recalcula como mucho una vez por ventana (aunque lleguen pedidos a la vez o falle un intento)
+      // y no hace falta borrar candados viejos (borrarlos a mano permitía que dos pedidos recalcularan juntos).
+      const win = Math.floor(Date.now() / (10 * 60 * 1000)), lockKey = "agg/lock/" + win;
+      const { modified } = await st.setJSON(lockKey, { at: Date.now() }, { onlyIfNew: true });
       if (!modified) return fallback();
+      st.delete("agg/lock/" + (win - 1)).catch(() => {}); st.delete("agg/lock").catch(() => {});
       try {
         // Otro pedido pudo terminar de recalcular justo antes de que tomáramos el candado: se vuelve a mirar el caché.
         const c2 = await st.get("agg/trends", { type: "json" }).catch(() => null);
@@ -193,7 +194,7 @@ async function handle(req) {
         const data = computeTrends(states);
         await st.setJSON("agg/trends", { at: Date.now(), data });
         return J(data);
-      } finally { await st.delete("agg/lock").catch(() => {}); }
+      } catch (e) { return fallback(); } // si falla, el candado de esta ventana queda: no se reintenta hasta la próxima
     }
     if (path === "push/key" && m === "GET") return J({ key: (await vapid(st)).publicKey });
     const me = await who(req, st);
