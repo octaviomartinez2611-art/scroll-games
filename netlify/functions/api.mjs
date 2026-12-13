@@ -218,17 +218,22 @@ async function handle(req) {
     if (path === "friends" && m === "GET") {
       const pre = "f/" + me + "/", { blobs } = await st.list({ prefix: pre });
       const friends = await Promise.all(blobs.map(async (b) => {
-        const n = b.key.slice(pre.length), ck = "lm/" + conv(me, n);
-        // Se lee el último mensaje guardado aparte (una clave por charla). Si no existe todavía
-        // (charla vieja anterior a este cambio), se busca como antes: lista los mensajes y toma el último.
-        const last = await st.get(ck, { type: "json" }).catch(() => null);
-        if (last) return { name: n, lastKey: last.k, last };
-        const { blobs: ms } = await st.list({ prefix: "m/" + conv(me, n) + "/" });
+        const n = b.key.slice(pre.length), cv = conv(me, n), ck = "lm/" + cv;
+        // La copia lm/ es solo un atajo para no releer el mensaje: siempre se confirma contra
+        // los mensajes reales. Si se guardó con uno viejo, o el que guarda se borró después,
+        // sin esta verificación quedaría mal para siempre (mensaje fantasma en la lista y el
+        // puntito de "te escribieron" sin prenderse nunca más, porque el nuevo no es el de la copia).
+        const { blobs: ms } = await st.list({ prefix: "m/" + cv + "/" });
         const keys = ms.map((x) => x.key).sort(), lastKey = keys[keys.length - 1] || "";
-        const last2 = lastKey ? await st.get(lastKey, { type: "json" }) : null;
-        // Se guarda para que la próxima vez no haga falta listar los mensajes de esta charla.
-        if (last2) await st.setJSON(ck, { k: lastKey, ...last2 }).catch(() => {});
-        return { name: n, lastKey, last: last2 };
+        const cached = await st.get(ck, { type: "json" }).catch(() => null);
+        // Los mensajes solo se agregan, nunca se reescriben: si la copia apunta al último real,
+        // su contenido ya es bueno y no hace falta volver a leerlo.
+        if (lastKey && cached && cached.k === lastKey) return { name: n, lastKey, last: cached };
+        const last = lastKey ? await st.get(lastKey, { type: "json" }).catch(() => null) : null;
+        // Se repara la copia (o se saca si se quedó sin mensajes) para la próxima vez.
+        if (last) await st.setJSON(ck, { k: lastKey, ...last }).catch(() => {});
+        else if (cached) await st.delete(ck).catch(() => {});
+        return { name: n, lastKey: last ? lastKey : "", last };
       }));
       friends.sort((a, b) => (b.lastKey > a.lastKey ? 1 : -1));
       return J({ friends });
@@ -374,14 +379,12 @@ async function handle(req) {
       const r = String(body.r || ""); if (!r.startsWith("r/")) return J({ error: "Inválido." }, 400);
       const rep = await st.get(r, { type: "json" });
       if (rep && body.del && String(rep.k).startsWith("m/")) {
+        // Se borra el mensaje y se saca la copia del "último" de esa charla. No hace falta recalcularla
+        // acá: la lista de amigos siempre confirma esa copia contra los mensajes reales, así que aunque
+        // este paso falle o quede una copia vieja, se recalcula sola al abrirla (nunca queda un fantasma).
+        const cv = String(rep.k).split("/")[1];
         await st.delete(rep.k);
-        // Si el mensaje borrado era el "último" de la charla, se actualiza ese dato para que no siga mostrándose.
-        const cv = String(rep.k).split("/")[1] || "", ck = "lm/" + cv, lm = await st.get(ck, { type: "json" }).catch(() => null);
-        if (lm && lm.k === rep.k) {
-          const { blobs: ms } = await st.list({ prefix: "m/" + cv + "/" }), keys = ms.map((x) => x.key).sort(), lk = keys[keys.length - 1];
-          const v = lk ? await st.get(lk, { type: "json" }) : null;
-          if (v) await st.setJSON(ck, { k: lk, ...v }); else await st.delete(ck);
-        }
+        if (cv) await st.delete("lm/" + cv).catch(() => {});
       }
       await st.delete(r);
       return J({ ok: true });
