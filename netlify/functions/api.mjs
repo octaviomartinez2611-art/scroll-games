@@ -6,6 +6,7 @@
 //   f/<usuario>/<amigo>      amistad (una clave por lado, solo se crea cuando el otro acepta)
 //   fr/<destino>/<origen>    pedido de amistad pendiente
 //   m/<a~b>/<tiempo>-<rand>  un mensaje por clave (solo se agregan, nunca se reescriben)
+//   lm/<a~b>                 el último mensaje de cada charla (se reescribe al enviar, para no listar todos los mensajes)
 //   r/<tiempo>-<rand>        reporte de un mensaje
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
 //   p/<usuario>              teléfonos suscriptos a avisos · pr/<usuario> último aviso del algoritmo · cfg/vapid clave de avisos
@@ -216,9 +217,17 @@ async function handle(req) {
     if (path === "friends" && m === "GET") {
       const pre = "f/" + me + "/", { blobs } = await st.list({ prefix: pre });
       const friends = await Promise.all(blobs.map(async (b) => {
-        const n = b.key.slice(pre.length), { blobs: ms } = await st.list({ prefix: "m/" + conv(me, n) + "/" });
+        const n = b.key.slice(pre.length), ck = "lm/" + conv(me, n);
+        // Se lee el último mensaje guardado aparte (una clave por charla). Si no existe todavía
+        // (charla vieja anterior a este cambio), se busca como antes: lista los mensajes y toma el último.
+        const last = await st.get(ck, { type: "json" }).catch(() => null);
+        if (last) return { name: n, lastKey: last.k, last };
+        const { blobs: ms } = await st.list({ prefix: "m/" + conv(me, n) + "/" });
         const keys = ms.map((x) => x.key).sort(), lastKey = keys[keys.length - 1] || "";
-        return { name: n, lastKey, last: lastKey ? await st.get(lastKey, { type: "json" }) : null };
+        const last2 = lastKey ? await st.get(lastKey, { type: "json" }) : null;
+        // Se guarda para que la próxima vez no haga falta listar los mensajes de esta charla.
+        if (last2) await st.setJSON(ck, { k: lastKey, ...last2 }).catch(() => {});
+        return { name: n, lastKey, last: last2 };
       }));
       friends.sort((a, b) => (b.lastKey > a.lastKey ? 1 : -1));
       return J({ friends });
@@ -292,6 +301,7 @@ async function handle(req) {
       else { const text = String(body.text || "").trim().slice(0, 300); if (!text) return J({ error: "Mensaje vacío." }, 400); msg.text = text; }
       const k = "m/" + conv(me, n) + "/" + rid();
       await st.setJSON(k, msg);
+      await st.setJSON("lm/" + conv(me, n), { k, ...msg });
       try { await pushTo(st, n, { title: me, body: msg.game ? "Te mandó un juego: " + (CAT[msg.game] || "jugalo") : msg.text, chat: me, tag: "chat-" + me }); } catch (e) { console.error("push", e); }
       return J({ msg: { k, ...msg } });
     }
@@ -362,7 +372,16 @@ async function handle(req) {
       if (!admin) return J({ error: "Solo administradores." }, 403);
       const r = String(body.r || ""); if (!r.startsWith("r/")) return J({ error: "Inválido." }, 400);
       const rep = await st.get(r, { type: "json" });
-      if (rep && body.del && String(rep.k).startsWith("m/")) await st.delete(rep.k);
+      if (rep && body.del && String(rep.k).startsWith("m/")) {
+        await st.delete(rep.k);
+        // Si el mensaje borrado era el "último" de la charla, se actualiza ese dato para que no siga mostrándose.
+        const cv = String(rep.k).split("/")[1] || "", ck = "lm/" + cv, lm = await st.get(ck, { type: "json" }).catch(() => null);
+        if (lm && lm.k === rep.k) {
+          const { blobs: ms } = await st.list({ prefix: "m/" + cv + "/" }), keys = ms.map((x) => x.key).sort(), lk = keys[keys.length - 1];
+          const v = lk ? await st.get(lk, { type: "json" }) : null;
+          if (v) await st.setJSON(ck, { k: lk, ...v }); else await st.delete(ck);
+        }
+      }
       await st.delete(r);
       return J({ ok: true });
     }
