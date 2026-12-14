@@ -300,9 +300,17 @@ async function handle(req) {
       const msg = { from: me, t: Date.now() };
       if (body.game) { if (!/^[a-z0-9_]{1,24}$/.test(String(body.game))) return J({ error: "Juego inválido." }, 400); msg.game = String(body.game); }
       else { const text = String(body.text || "").trim().slice(0, 300); if (!text) return J({ error: "Mensaje vacío." }, 400); msg.text = text; }
-      const k = "m/" + conv(me, n) + "/" + rid();
+      const k = "m/" + conv(me, n) + "/" + rid(), ck = "lm/" + conv(me, n);
       await st.setJSON(k, msg);
-      await st.setJSON("lm/" + conv(me, n), { k, ...msg });
+      // El "último mensaje" de la charla se pisa solo si el que llega es más nuevo (las claves son
+      // tiempo + azar, así que se comparan como texto). Sin esto, con dos envíos casi simultáneos el
+      // que terminaba último guardaba el mensaje más viejo y la lista de amigos quedaba mal hasta el próximo.
+      // Además, si esta escritura falla el mensaje ya está guardado: no se hace fallar el envío
+      // (si no, el usuario reintentaba y el mensaje se duplicaba).
+      try {
+        const prev = await st.get(ck, { type: "json" });
+        if (!prev || !prev.k || k > prev.k) await st.setJSON(ck, { k, ...msg });
+      } catch (e) { console.error("ultimo mensaje", e); }
       try { await pushTo(st, n, { title: me, body: msg.game ? "Te mandó un juego: " + (CAT[msg.game] || "jugalo") : msg.text, chat: me, tag: "chat-" + me }); } catch (e) { console.error("push", e); }
       return J({ msg: { k, ...msg } });
     }
