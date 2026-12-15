@@ -26,7 +26,11 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 
 // Límites por IP (no solo por usuario): así nadie puede bloquearle la cuenta a otro desde otra conexión,
 // ni crear cuentas o probar PINs sin freno. Los topes son holgados porque varios compañeros pueden compartir IP (escuela).
-const ipOf = (req) => (req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim().replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
+// El que manda el pedido puede inventarse x-forwarded-for poniendo una IP distinta en cada intento;
+// las direcciones que agrega el propio camino (la real, al FINAL de la lista) son las que valen.
+// Por eso se toma la última, no la primera. Netlify además manda la real suelta en x-nf-client-connection-ip.
+const lastIp = (req) => { const xs = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean); return xs[xs.length - 1] || ""; };
+const ipOf = (req) => (req.headers.get("x-nf-client-connection-ip") || lastIp(req) || "unknown").trim().replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
 const WIN = 600000, REG_WIN = 3600000, LOGIN_IP_MAX = 40, REG_IP_MAX = 20;
 const over = async (st, k, max, win) => { const f = await st.get(k, { type: "json" }); return !!f && f.n >= max && Date.now() - f.t < win; };
 const bump = async (st, k, win) => { const f = await st.get(k, { type: "json" }), live = f && Date.now() - f.t < win; await st.setJSON(k, { n: live ? f.n + 1 : 1, t: live ? f.t : Date.now() }); };
