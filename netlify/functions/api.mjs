@@ -9,6 +9,7 @@
 //   lm/<a~b>                 el último mensaje de cada charla (se reescribe al enviar, para no listar todos los mensajes)
 //   r/<tiempo>-<rand>        reporte de un mensaje
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
+//   agg/lock/<bloque>        candado de 2 minutos para recalcular; si falla el cálculo se levanta y se reintenta
 //   p/<usuario>              teléfonos suscriptos a avisos · pr/<usuario> último aviso del algoritmo · cfg/vapid clave de avisos
 import { getStore } from "@netlify/blobs";
 import { scryptSync, randomBytes, timingSafeEqual, createHash } from "node:crypto";
@@ -18,6 +19,7 @@ import CAT from "../lib/catalog.mjs";
 
 const NAME = /^[a-z0-9_.]{3,16}$/;
 const J = (d, s = 200) => Response.json(d, { status: s });
+const log = (msg, e) => console.error("[api]", msg, e && (e.message || e)); // se ve en los registros de Netlify
 const store = () => getStore({ name: "arcade", consistency: "strong" });
 const hashPin = (pin, salt) => scryptSync(pin, salt, 32).toString("hex");
 const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
@@ -171,30 +173,58 @@ async function handle(req) {
     }
 
     if (path === "trends" && m === "GET") {
-      const c = await st.get("agg/trends", { type: "json" });
-      if (c && Date.now() - c.at < 10 * 60 * 1000) return J(c.data);
-      // Sin sesión solo se devuelve lo guardado (aunque esté viejo): recalcular lee a todos los usuarios.
-      const fallback = () => J(c ? c.data : computeTrends([]));
+      const TREND_MS = 10 * 60 * 1000, RETRY_MS = 2 * 60 * 1000, LOCK_MAX_MS = 3 * 60 * 1000; // 10 min de validez, reintento cada 2 min si algo salió mal
+      const c = await st.get("agg/trends", { type: "json" }).catch((e) => { log("trends: no se pudo leer lo guardado", e); return null; });
+      if (c && Date.now() - c.at < TREND_MS) return J(c.data);
+      let states = [], partial = false, t0 = Date.now();
+      // Lo último que se pudo calcular (aunque esté viejo o incompleto): siempre es mejor que una lista vacía.
+      const prev = () => (c && c.data) || (partial ? computeTrends(states) : null);
+      const fallback = () => J(prev() || computeTrends([]));
       if (!(await who(req, st))) return fallback();
-      // Candado atómico: una sola clave por ventana de 10 minutos, que se crea solo si no existe.
-      // Así se recalcula como mucho una vez por ventana (aunque lleguen pedidos a la vez o falle un intento)
-      // y no hace falta borrar candados viejos (borrarlos a mano permitía que dos pedidos recalcularan juntos).
-      const win = Math.floor(Date.now() / (10 * 60 * 1000)), lockKey = "agg/lock/" + win;
-      const { modified } = await st.setJSON(lockKey, { at: Date.now() }, { onlyIfNew: true });
-      if (!modified) return fallback();
-      st.delete("agg/lock/" + (win - 1)).catch(() => {}); st.delete("agg/lock").catch(() => {});
+      // Candado atómico por bloque de 2 minutos: como mucho un recálculo a la vez (aunque lleguen miles de pedidos juntos),
+      // pero una falla no bloquea la ventana de 10 minutos entera: se levanta y el pedido que llega después reintenta.
+      const slot = Math.floor(Date.now() / RETRY_MS), lockKey = "agg/lock/" + slot;
+      t0 = Date.now(); // marca de frescura del cálculo: siempre anterior a la del candado
+      let modified = false;
       try {
-        // Otro pedido pudo terminar de recalcular justo antes de que tomáramos el candado: se vuelve a mirar el caché.
+        ({ modified } = await st.setJSON(lockKey, { at: t0, fail: 0 }, { onlyIfNew: true }));
+        if (!modified) {
+          // El candado puede estar tomado por un intento en curso, o haber quedado de uno que se cortó (función muerta,
+          // corte del almacenamiento). Si ya pasó de su tiempo razonable, se levanta y se reintenta ahora mismo.
+          const lk = await st.get(lockKey, { type: "json" }).catch(() => null);
+          const t = Date.now();
+          if (!lk || t - (lk.at || 0) > Math.max(LOCK_MAX_MS, (lk.fail || 1) * RETRY_MS)) {
+            await st.delete(lockKey).catch(() => {});
+            ({ modified } = await st.setJSON(lockKey, { at: t, fail: 0 }, { onlyIfNew: true }));
+          }
+        }
+      } catch (e) { log("trends: problema con el candado", e); return fallback(); }
+      if (!modified) return fallback();
+      st.delete("agg/lock/" + (slot - 1)).catch(() => {}); st.delete("agg/lock").catch(() => {});
+      try {
+        // Otro pedido pudo terminar de recalcular justo antes de que tomáramos el candado: se vuelve a mirar lo guardado.
         const c2 = await st.get("agg/trends", { type: "json" }).catch(() => null);
-        if (c2 && Date.now() - c2.at < 10 * 60 * 1000) return J(c2.data);
+        if (c2 && Date.now() - c2.at < TREND_MS) return J(c2.data);
         const { blobs } = await st.list({ prefix: "st/" });
-        const states = [];
         const keys = blobs.slice(0, 1000).map((b) => b.key);
-        for (let i = 0; i < keys.length; i += 20) states.push(...(await Promise.all(keys.slice(i, i + 20).map((k) => st.get(k, { type: "json" }).catch(() => null)))));
+        for (let i = 0; i < keys.length; i += 20) {
+          const got = await Promise.all(keys.slice(i, i + 20).map((k) => st.get(k, { type: "json" }).catch(() => null)));
+          if (got.some(Boolean)) partial = true;
+          states.push(...got);
+        }
         const data = computeTrends(states);
-        await st.setJSON("agg/trends", { at: Date.now(), data });
+        partial = true; // ya hay con qué responder aunque guardar falle
+        // La marca de frescura es cuando arrancó el cálculo: así el candado siempre es más viejo que lo guardado.
+        await st.setJSON("agg/trends", { at: t0, data });
         return J(data);
-      } catch (e) { return fallback(); } // si falla, el candado de esta ventana queda: no se reintenta hasta la próxima
+      } catch (e) {
+        // No se traga en silencio: se registra para poder enterarse. Y si el almacenamiento dejó de responder,
+        // el intento siguiente va a fallar igual, así que no soltamos el candado: espera el próximo bloque (2 min).
+        log("trends: falló el recálculo", e);
+        const lk = await st.get(lockKey, { type: "json" }).catch(() => null);
+        await st.setJSON(lockKey, { at: Date.now(), fail: (lk && lk.fail ? lk.fail : 0) + 1 }).catch(() => {});
+        return fallback();
+      }
     }
     if (path === "push/key" && m === "GET") return J({ key: (await vapid(st)).publicKey });
     const me = await who(req, st);
