@@ -5,7 +5,11 @@ import { pushTo, pickFor, recoText, favFor, recFor, favText, recText } from "../
 import CAT from "../lib/catalog.mjs";
 
 export default async () => {
-  const st = getStore({ name: "arcade", consistency: "strong" }), now = Date.now(), slot = Math.floor(now / 3600e3);
+  const st = getStore({ name: "arcade", consistency: "strong" });
+  const now = Date.now();
+  // Slot en hora Argentina (IANA, sin DST desde 2009): UTC slot + offset (-3)
+  const offsetHours = -3; // America/Argentina/Buenos_Aires es UTC-3 fijo
+  const slot = Math.floor(now / 3600e3) + offsetHours;
   const tr = ((await st.get("agg/trends", { type: "json" })) || {}).data || {};
   const { blobs } = await st.list({ prefix: "p/" });
   let n = 0;
