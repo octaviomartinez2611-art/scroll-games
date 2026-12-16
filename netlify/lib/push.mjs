@@ -2,7 +2,7 @@
 // en Blobs (cfg/vapid); nunca va al repo. Suscripciones: p/<usuario> = lista de teléfonos (máx. 5).
 import webpush from "web-push";
 
-const SUBJECT = "https://swipe-arcade-juegos.netlify.app";
+const SUBJECT = "https://toki.netlify.app";
 export async function vapid(st) {
   let v = await st.get("cfg/vapid", { type: "json" });
   if (!v) { const k = webpush.generateVAPIDKeys(); const r = await st.setJSON("cfg/vapid", k, { onlyIfNew: true }); v = r.modified ? k : await st.get("cfg/vapid", { type: "json" }); }
