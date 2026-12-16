@@ -11,7 +11,7 @@
 //   agg/trends               gustos de todos juntos (sin nombres), se recalcula cada 10 minutos
 //   p/<usuario>              teléfonos suscriptos a avisos · pr/<usuario> último aviso del algoritmo · cfg/vapid clave de avisos
 import { getStore } from "@netlify/blobs";
-import { scryptSync, randomBytes, timingSafeEqual, createHash } from "node:crypto";
+import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { vapid, addSub, rmSub, pushTo } from "../lib/push.mjs";
 import CAT from "../lib/catalog.mjs";
@@ -19,7 +19,7 @@ import CAT from "../lib/catalog.mjs";
 const NAME = /^[a-z0-9_.]{3,16}$/;
 const J = (d, s = 200) => Response.json(d, { status: s });
 const store = () => getStore({ name: "arcade", consistency: "strong" });
-const hashPin = (pin, salt) => scryptSync(pin, salt, 32).toString("hex");
+const hashPin = async (pin, salt) => (await scrypt(pin, salt, 32)).toString("hex");
 const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
 const rid = () => Date.now().toString().padStart(14, "0") + "-" + randomBytes(3).toString("hex");
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -148,7 +148,7 @@ async function handle(req) {
       if (!NAME.test(name)) return J({ error: "El usuario tiene que tener de 3 a 16 caracteres: letras, números, punto o guion bajo." }, 400);
       if (!/^\d{4,6}$/.test(pin)) return J({ error: "El PIN tiene que ser de 4 a 6 números." }, 400);
       const salt = randomBytes(16).toString("hex");
-      const { modified } = await st.setJSON("u/" + name, { name, salt, hash: hashPin(pin, salt), created: Date.now() }, { onlyIfNew: true });
+      const { modified } = await st.setJSON("u/" + name, { name, salt, hash: await hashPin(pin, salt), created: Date.now() }, { onlyIfNew: true });
       if (!modified) return J({ error: "Ese usuario ya existe. Probá otro." }, 409);
       await bump(st, rk, REG_WIN);
       const tk = await newSession(st, name);
@@ -160,7 +160,7 @@ async function handle(req) {
       const ip = ipOf(req), fk = "x/" + ip + "/" + name, ik = "xi/" + ip;
       if ((NAME.test(name) && await over(st, fk, 8, WIN)) || await over(st, ik, LOGIN_IP_MAX, WIN)) return J({ error: "Demasiados intentos. Esperá 10 minutos." }, 429);
       const user = NAME.test(name) ? await st.get("u/" + name, { type: "json" }) : null;
-      if (!user || !/^\d{4,6}$/.test(pin) || !same(hashPin(pin, user.salt), user.hash)) {
+      if (!user || !/^\d{4,6}$/.test(pin) || !same(await hashPin(pin, user.salt), user.hash)) {
         await bump(st, ik, WIN);
         if (user) await bump(st, fk, WIN);
         return J({ error: "Usuario o PIN incorrectos." }, 401);
