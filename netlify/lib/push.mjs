@@ -1,5 +1,5 @@
 // Avisos al teléfono (Web Push). La clave del servidor se genera sola la primera vez y queda guardada
-// en Blobs (cfg/vapid); nunca va al repo. Suscripciones: p/<usuario> = lista de teléfonos (máx. 5).
+// en Blobs (cfg/vapid); nunca va al repo. Suscripciones: p/<usuario> = lista de teléfonos.
 import webpush from "web-push";
 
 const SUBJECT = "https://toki.netlify.app";
@@ -11,7 +11,7 @@ export async function vapid(st) {
 export async function addSub(st, user, sub) {
   const list = ((await st.get("p/" + user, { type: "json" })) || []).filter((s) => s.endpoint !== sub.endpoint);
   list.push({ endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } });
-  await st.setJSON("p/" + user, list.slice(-5));
+  await st.setJSON("p/" + user, list);
 }
 export async function rmSub(st, user, endpoint) {
   const list = ((await st.get("p/" + user, { type: "json" })) || []).filter((s) => s.endpoint !== endpoint);
