@@ -77,7 +77,7 @@ function engOf(s, likes, saved, id) {
   const e = Math.min(s.t || 0, 3000) / 40 + 0.8 * (s.r || 0) + 1.2 * (s.nb || 0) + 0.8 * (s.rec || 0) - 1.5 * (s.k || 0) + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
   return Math.min(e / n, 25); // tope por jugador y juego
 }
-export function computeTrends(states) {
+function computeTrends(states) {
   const sum = {}, cnt = {}, liked = [], lk = {}, sv = {}, secs = {};
   for (const P of states) {
     if (!P || !P.st) continue;
