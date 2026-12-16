@@ -26,7 +26,26 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 
 // Límites por IP (no solo por usuario): así nadie puede bloquearle la cuenta a otro desde otra conexión,
 // ni crear cuentas o probar PINs sin freno. Los topes son holgados porque varios compañeros pueden compartir IP (escuela).
-const ipOf = (req) => (req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim().replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
+// En Netlify confiamos en x-nf-client-connection-ip (lo pone el edge de Netlify, no spoofeable).
+// Fuera de Netlify, solo usamos x-forwarded-for si TRUSTED_PROXY_COUNT está configurado (número de proxies de confianza).
+// Si no hay proxy de confianza conocido, devolvemos "unknown" para desactivar el rate limit por IP (el límite por usuario sigue activo).
+const ON_NETLIFY = process.env.NETLIFY === "true";
+const TRUSTED_PROXY_COUNT = Number(process.env.TRUSTED_PROXY_COUNT) || 0;
+const ipOf = (req) => {
+  if (ON_NETLIFY) {
+    const ip = req.headers.get("x-nf-client-connection-ip");
+    if (ip) return ip.trim().replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
+  }
+  if (TRUSTED_PROXY_COUNT > 0) {
+    const fwd = req.headers.get("x-forwarded-for") || "";
+    const parts = fwd.split(",").map(s => s.trim()).filter(Boolean);
+    if (parts.length >= TRUSTED_PROXY_COUNT) {
+      const ip = parts[parts.length - TRUSTED_PROXY_COUNT];
+      return ip.replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
+    }
+  }
+  return "unknown";
+};
 const WIN = 600000, REG_WIN = 3600000, LOGIN_IP_MAX = 40, REG_IP_MAX = 20;
 const over = async (st, k, max, win) => { const f = await st.get(k, { type: "json" }); return !!f && f.n >= max && Date.now() - f.t < win; };
 const bump = async (st, k, win) => { const f = await st.get(k, { type: "json" }), live = f && Date.now() - f.t < win; await st.setJSON(k, { n: live ? f.n + 1 : 1, t: live ? f.t : Date.now() }); };
