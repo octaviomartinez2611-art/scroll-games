@@ -1,4 +1,4 @@
-import re
+import re, os
 base=open('swipe-arcade.bak.html',encoding='utf-8').read()
 pat=open('pat.html',encoding='utf-8').read()
 def block(s,start):
@@ -86,7 +86,8 @@ s=rep(s,'  /* profile */\n','''  /* profile */
     rd.readAsDataURL(f);
   });
 ''')
-open('swipe-arcade.html','w',encoding='utf-8').write(s)
+out = os.path.join(os.path.dirname(__file__), '..', 'public', 'index.html')
+open(out,'w',encoding='utf-8').write(s)
 js=s[s.index('<script>')+8:s.rindex('</script>')]
 open('chk.js','w').write(js)
 print("ok")
