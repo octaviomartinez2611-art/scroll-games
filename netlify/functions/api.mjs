@@ -27,10 +27,12 @@ const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Strin
 // Límites por IP (no solo por usuario): así nadie puede bloquearle la cuenta a otro desde otra conexión,
 // ni crear cuentas o probar PINs sin freno. Los topes son holgados porque varios compañeros pueden compartir IP (escuela).
 // En Netlify confiamos en x-nf-client-connection-ip (lo pone el edge de Netlify, no spoofeable).
-// Fuera de Netlify, solo usamos x-forwarded-for si TRUSTED_PROXY_COUNT está configurado (número de proxies de confianza).
-// Si no hay proxy de confianza conocido, devolvemos "unknown" para desactivar el rate limit por IP (el límite por usuario sigue activo).
+// Fuera de Netlify, usamos x-forwarded-for si TRUSTED_PROXY_COUNT está configurado (número de proxies de confianza).
+// Si no hay proxy de confianza conocido (desarrollo local), usamos el primer IP de x-forwarded-for o x-real-ip como mejor esfuerzo.
+// En producción sin proxy conocido, devolvemos "unknown" para no confiar en headers spoofeables (el límite por usuario sigue activo).
 const ON_NETLIFY = process.env.NETLIFY === "true";
 const TRUSTED_PROXY_COUNT = Number(process.env.TRUSTED_PROXY_COUNT) || 0;
+const IS_DEV = process.env.NODE_ENV !== "production";
 const ipOf = (req) => {
   if (ON_NETLIFY) {
     const ip = req.headers.get("x-nf-client-connection-ip");
@@ -43,6 +45,14 @@ const ipOf = (req) => {
       const ip = parts[parts.length - TRUSTED_PROXY_COUNT];
       return ip.replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
     }
+  }
+  // Fallback para desarrollo local: mejor esfuerzo con headers comunes
+  if (IS_DEV) {
+    const fwd = req.headers.get("x-forwarded-for") || "";
+    const firstFwd = fwd.split(",")[0]?.trim();
+    const realIp = req.headers.get("x-real-ip") || "";
+    const ip = firstFwd || realIp;
+    if (ip) return ip.replace(/[^a-f0-9.:]/gi, "").slice(0, 45) || "unknown";
   }
   return "unknown";
 };
