@@ -18,6 +18,8 @@ import CAT from "../lib/catalog.mjs";
 
 const NAME = /^[a-z0-9_.]{3,16}$/;
 const J = (d, s = 200) => Response.json(d, { status: s });
+// Un error nunca puede quedar silencioso ni trabar algo: se registra en la consola de Netlify (Functions → logs).
+const log = (...a) => console.error("[api]", ...a);
 const store = () => getStore({ name: "arcade", consistency: "strong" });
 const hashPin = async (pin, salt) => (await scrypt(pin, salt, 32)).toString("hex");
 const conv = (a, b) => (a < b ? a + "~" + b : b + "~" + a);
@@ -200,30 +202,57 @@ async function handle(req) {
     }
 
     if (path === "trends" && m === "GET") {
-      const c = await st.get("agg/trends", { type: "json" });
-      if (c && Date.now() - c.at < 10 * 60 * 1000) return J(c.data);
+      const VENT = 10 * 60 * 1000; // el resultado recalculado vale 10 minutos
+      // Ventana de candado corta (2 min): si el recálculo se corta, se reintenta en el próximo pedido en vez de quedar trabado 10 minutos.
+      const win = Math.floor(Date.now() / (2 * 60 * 1000)), lockKey = "agg/lock/" + win;
+      const leido = () => st.get("agg/trends", { type: "json" }).catch(() => null);
+      const fresco = (c) => !!c && Date.now() - c.at < VENT;
+      const enviar = (c) => J(Object.assign({}, c.data, { trendsCached: true }));
+      // computeTrends es async: si se devuelve sin esperar, Response.json lo serializa como {} y el cliente no ve nada.
+      // Ante todo fallo se manda la última copia conocida; si no hay, una estructura vacía pero válida.
+      const fallo = async (c, e) => {
+        log("trends: no se pudo recalcular", (e && e.message) || String(e));
+        if (c && c.data) return enviar(c);
+        try { return enviar({ data: await computeTrends([]) }); }
+        catch (e2) { log("trends: tampoco el vacío", (e2 && e2.message) || String(e2)); return J({ msg: 0, jug: 0, games: {} }); }
+      };
+      const c = await leido();
+      if (fresco(c)) return J(c.data);
       // Sin sesión solo se devuelve lo guardado (aunque esté viejo): recalcular lee a todos los usuarios.
-      const fallback = () => J(c ? c.data : computeTrends([]));
-      if (!(await who(req, st))) return fallback();
-      // Candado atómico: una sola clave por ventana de 10 minutos, que se crea solo si no existe.
+      if (!(await who(req, st))) return c && c.data ? enviar(c) : await fallo(null, "sin sesión y sin caché");
+      // Candado atómico: una sola clave por ventana, que se crea solo si no existe.
       // Así se recalcula como mucho una vez por ventana (aunque lleguen pedidos a la vez o falle un intento)
       // y no hace falta borrar candados viejos (borrarlos a mano permitía que dos pedidos recalcularan juntos).
-      const win = Math.floor(Date.now() / (10 * 60 * 1000)), lockKey = "agg/lock/" + win;
-      const { modified } = await st.setJSON(lockKey, { at: Date.now() }, { onlyIfNew: true });
-      if (!modified) return fallback();
-      st.delete("agg/lock/" + (win - 1)).catch(() => {}); st.delete("agg/lock").catch(() => {});
+      // Blobs no tiene expiración de claves (la opción "expiresAfter" no existe en @netlify/blobs),
+      // pero no hace falta: la clave cambia con la ventana, así un candado huérfano se abandona solo en 2 minutos.
+      let mio = false;
       try {
+        mio = (await st.setJSON(lockKey, { at: Date.now() }, { onlyIfNew: true })).modified;
+      } catch (e) {
+        // Si el candado ni se pudo escribir (Blobs caído), se calcula igual: es lo único que evita mostrar tendencias viejas.
+        log("trends: no se pudo tomar el candado, se calcula igual", (e && e.message) || String(e));
+        mio = true;
+      }
+      try {
+        if (!mio) return c && c.data ? enviar(c) : await fallo(await leido(), "otro pedido está recalculando");
         // Otro pedido pudo terminar de recalcular justo antes de que tomáramos el candado: se vuelve a mirar el caché.
-        const c2 = await st.get("agg/trends", { type: "json" }).catch(() => null);
-        if (c2 && Date.now() - c2.at < 10 * 60 * 1000) return J(c2.data);
+        const c2 = await leido();
+        if (fresco(c2)) return J(c2.data);
         const { blobs } = await st.list({ prefix: "st/" });
         const states = [];
         const keys = blobs.slice(0, 1000).map((b) => b.key);
         for (let i = 0; i < keys.length; i += 20) states.push(...(await Promise.all(keys.slice(i, i + 20).map((k) => st.get(k, { type: "json" }).catch(() => null)))));
         const data = computeTrends(states);
-        await st.setJSON("agg/trends", { at: Date.now(), data });
-        return J(data);
-      } catch (e) { return fallback(); } // si falla, el candado de esta ventana queda: no se reintenta hasta la próxima
+        // Se suelta el candado ANTES de escribir el resultado: si la escritura falla, el próximo pedido reintenta.
+        await st.delete(lockKey).catch(() => {});
+        try {
+          await st.setJSON("agg/trends", { at: Date.now(), data });
+          return J(data);
+        } catch (e) { return await fallo(c2, e); }
+      } catch (e) {
+        await st.delete(lockKey).catch(() => {}); // nunca se deja el candado trabado por un corte
+        return await fallo(null, e);
+      }
     }
     if (path === "push/key" && m === "GET") return J({ key: (await vapid(st)).publicKey });
     const me = await who(req, st);
