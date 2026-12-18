@@ -7,9 +7,14 @@ import CAT from "../lib/catalog.mjs";
 export default async () => {
   const st = getStore({ name: "arcade", consistency: "strong" });
   const now = Date.now();
-  // Slot en hora Argentina (IANA, sin DST desde 2009): UTC slot + offset (-3)
-  const offsetHours = -3; // America/Argentina/Buenos_Aires es UTC-3 fijo
-  const slot = Math.floor(now / 3600e3) + offsetHours;
+  // Slot en hora Argentina: zona IANA con Intl (respeta DST histórico y cambios futuros)
+  const slot = Number(
+    new Intl.DateTimeFormat("es-AR", {
+      timeZone: "America/Argentina/Buenos_Aires",
+      hour: "numeric",
+      hour12: false,
+    }).formatToParts(new Date(now)).find((p) => p.type === "hour").value
+  );
   const tr = ((await st.get("agg/trends", { type: "json" })) || {}).data || {};
   const { blobs } = await st.list({ prefix: "p/" });
   let n = 0;
