@@ -10,10 +10,12 @@ function fromNet(req, key) {
   return fetch(key ? new Request(key, { cache: "no-cache", credentials: "same-origin" }) : req).then((r) => {
     if (r && r.ok) {
       const cp = r.clone();
-      caches.open(CACHE).then((c) => c.match(key || req).then((old) => Promise.all([old ? old.text() : null, cp.clone().text()]).then(([a, b]) => c.put(key || req, cp).then(() => {
-        // Si es la página y cambió, le avisa a la app abierta para que se actualice sola.
-        if (key === "/" && a !== null && a !== b) self.clients.matchAll({ type: "window" }).then((cs) => cs.forEach((cl) => cl.postMessage({ update: true })));
-      }))));
+      cp.text().then((texto) => {
+        caches.open(CACHE).then((c) => c.match(key || req).then((old) => Promise.all([old ? old.text() : null, texto]).then(([a, b]) => c.put(key || req, new Response(texto, { status: r.status, statusText: r.statusText, headers: r.headers })).then(() => {
+          // Si es la página y cambió, le avisa a la app abierta para que se actualice sola.
+          if (key === "/" && a !== null && a !== b) self.clients.matchAll({ type: "window" }).then((cs) => cs.forEach((cl) => cl.postMessage({ update: true })));
+        }))));
+      });
     }
     return r;
   });
