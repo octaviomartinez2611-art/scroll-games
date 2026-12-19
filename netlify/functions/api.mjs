@@ -94,15 +94,21 @@ async function who(req, st) {
 // por cada jugador mira cuánto lo enganchó cada juego por vez que le apareció; con eso arma
 // pop = qué tan bueno es cada juego para todos, y nb = juegos que les gustan a las mismas personas.
 // Los números del estado los manda cada jugador: se limitan a rangos razonables para que nadie pueda inflar o hundir un juego.
-const num = (v, max) => { v = Number(v); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
+const num = (v, max) => { if (v === undefined || v === null) return 0; if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > max) return null; return v; };
 export function cleanSt(s) {
-  s = s && typeof s === "object" ? s : {};
-  const n = num(s.n, 1000), m = Math.max(n, 1); // k/r/nb/rec se suman como mucho una vez por aparición
-  return { n, t: num(s.t, 3000), k: Math.min(num(s.k, 1000), m), r: Math.min(num(s.r, 1000), m), nb: Math.min(num(s.nb, 1000), m), rec: Math.min(num(s.rec, 1000), m) };
+  if (s === null || typeof s !== "object" || Array.isArray(s)) return null;
+  const n = num(s.n, 1000);
+  if (n === null) return null;
+  const m = Math.max(n, 1);
+  const t = num(s.t, 3000), k = num(s.k, 1000), r = num(s.r, 1000), nb = num(s.nb, 1000), rec = num(s.rec, 1000);
+  if (t === null || k === null || r === null || nb === null || rec === null) return null;
+  if (k > m || r > m || nb > m || rec > m) return null;
+  return { n, t, k: Math.min(k, m), r: Math.min(r, m), nb: Math.min(nb, m), rec: Math.min(rec, m) };
 }
 function engOf(s, likes, saved, id) {
   s = cleanSt(s);
-  const n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
+  if (!s) return null;
+  const n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) return null;
   const e = Math.min(s.t || 0, 3000) / 40 + 0.8 * (s.r || 0) + 1.2 * (s.nb || 0) + 0.8 * (s.rec || 0) - 1.5 * (s.k || 0) + (likes[id] ? 4 : 0) + (saved[id] ? 6 : 0);
   return Math.min(e / n, 25); // tope por jugador y juego
 }
@@ -114,7 +120,7 @@ function computeTrends(states) {
     for (const id in L) lk[id] = (lk[id] || 0) + 1;
     for (const id in S) sv[id] = (sv[id] || 0) + 1;
     // Cuánto dura una partida normal de cada juego (para comparar justo: un cronómetro dura menos que un corredor).
-    for (const id in P.st) { const q = cleanSt(P.st[id]), n = Math.max(q.n || 0, 1); if ((q.t || 0) > 1) (secs[id] = secs[id] || []).push(Math.min(q.t, 3000) / n); }
+    for (const id in P.st) { const q = cleanSt(P.st[id]); if (!q) continue; const n = Math.max(q.n, 1); if (q.t > 1) (secs[id] = secs[id] || []).push(Math.min(q.t, 3000) / n); }
     for (const id in P.st) { const e = engOf(P.st[id] || {}, L, S, id); if (e === null) continue; sum[id] = (sum[id] || 0) + e; cnt[id] = (cnt[id] || 0) + 1; if (e > 0.8) mine.push([id, e]); }
     mine.sort((a, b) => b[1] - a[1]); liked.push(mine.slice(0, 40).map((x) => x[0]));
   }
@@ -137,7 +143,7 @@ export function computeGameStats(states, cat) {
     const L = P.likes || {}, S = P.saved || {};
     for (const id in P.st) {
       if (cat && !cat[id]) continue;
-      const s = cleanSt(P.st[id]), n = Math.max(s.n || 0, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
+      const s = cleanSt(P.st[id]); if (!s) continue; const n = Math.max(s.n, (s.t > 2 || s.k > 0) ? 1 : 0); if (!n) continue;
       const g = G[id] || (G[id] = { id, name: (cat && cat[id]) || id, n: 0, k: 0, t: 0, p: 0, like: 0, save: 0, e: 0 });
       g.n += n; g.k += Math.min(s.k || 0, n); g.t += Math.min(s.t || 0, 3000); g.p++; if (L[id]) g.like++; if (S[id]) g.save++; g.e += engOf(s, L, S, id) || 0;
     }
@@ -239,7 +245,9 @@ async function handle(req) {
       return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": "sa=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" } });
     }
     if (path === "state" && m === "PUT") {
-      const s = JSON.stringify(body.state || {});
+      const state = cleanSt(body.state || {});
+      if (!state) return J({ error: "Estado inválido." }, 400);
+      const s = JSON.stringify(state);
       if (s.length > 400000) return J({ error: "Datos demasiado grandes." }, 413);
       await st.set("st/" + me, s);
       return J({ ok: true });
